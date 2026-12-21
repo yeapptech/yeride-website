@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # PostToolUse hook: type-check after an .astro/.ts edit.
 #
-# `npm run build` (astro check && astro build) is this repo's only verification
-# gate, and pushes to main deploy straight to production. This surfaces type
-# errors at edit time instead of in GitHub Actions.
+# `astro check` runs in `npm run verify` on every pull request and in
+# `npm run build` on every deploy, and pushes to main deploy straight to
+# production. This surfaces type errors at edit time instead of in GitHub
+# Actions.
 #
 # Uses the local binary, never `npx`: with node_modules absent, `npx astro`
 # prompts to install @astrojs/check and hangs the session waiting on stdin.

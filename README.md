@@ -14,7 +14,7 @@ The official marketing website for YeRide - a community-driven ridesharing platf
 
 ## Quick Start
 
-Needs **Node 22.6 or later** — not 20.x, and the reason is in
+Needs **Node 22.22.3 or later** (or 24.16 or later) — not 20.x, and the reason is in
 [Getting Started](docs/getting-started.md#prerequisites).
 
 ```bash
