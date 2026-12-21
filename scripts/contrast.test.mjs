@@ -1133,7 +1133,7 @@ const REAL_TOKENS = {
   );
 }
 {
-  // Absent is the dependency-free CI case (checks.yml installs nothing, #41).
+  // Absent is the nothing-installed case `npm run checks` must survive (#41).
   // It must PASS — the gate still works — but must SAY what it did not check.
   const { code, out } = run(page(`<p class="text-ink/75">ok</p>`));
   say(
@@ -1166,8 +1166,8 @@ const REAL_TOKENS = {
   // that failed on the first real `npm ci`. This control is the one that cannot
   // be fooled that way, because it reads no fixture at all.
   //
-  // SKIPPED, LOUDLY, when the package is absent: `checks.yml` installs nothing
-  // (#41), so this cannot be a hard requirement — but a skip that printed
+  // SKIPPED, LOUDLY, when the package is absent: `npm run checks` runs with
+  // nothing installed (#41), so this cannot be a hard requirement — but a skip that printed
   // nothing would restore the exact blind spot it exists to remove.
   const real = "node_modules/@yeapptech/yeride-brand/tokens.json";
   if (!existsSync(real)) {

@@ -10,7 +10,7 @@
 // instead.
 //
 // WHY IT IS NOT IN check-env.mjs. That script imports Vite and needs the six
-// secrets present, so it can only run on a deploy — it is not in `checks.yml`
+// secrets present, so it can only run on a deploy — it is not in `npm run verify`
 // for exactly that reason, and drift caught there is drift caught after the
 // merge. Comparing NAMES needs neither Vite nor secrets, so this runs in
 // `npm run checks` alongside route parity, the copy gate and check-deploy-env.mjs,

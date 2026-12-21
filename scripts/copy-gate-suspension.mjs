@@ -12,7 +12,7 @@
 // blessed. That is the exact outcome the rule exists to make impossible.
 //
 // Reading the SOURCE rather than importing the value is forced, not preferred:
-// these gates run in checks.yml, which is dependency-free by design, and
+// these gates run in `npm run checks`, which is dependency-free by design, and
 // importing a .ts module would need a compiler. scripts/check-fee-labels.mjs
 // reads the same file the same way and for the same reason, and its key regex
 // has always accepted both quote styles — this brings the suspension rule up to

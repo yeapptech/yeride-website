@@ -14,7 +14,7 @@
 // removes the surface instead of watching it.
 //
 // It is dependency-free and network-free, so unlike items 5 and 7 of the build
-// chain it joins `npm run checks` and checks.yml at PR time — the "wrong end of
+// chain it joins `npm run checks`, and so `verify`, at PR time — the "wrong end of
 // the process" #41's review named.
 //
 // It does NOT replace the copy gate and is orthogonal to it. Even with every

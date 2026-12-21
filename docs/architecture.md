@@ -79,8 +79,6 @@ yeride-website/
 │
 ├── .github/
 │   └── workflows/
-│       ├── checks.yml        # The control sets + gates 1-6, no deps. Every PR
-│                             # AND every push outside main (#104)
 │       ├── verify.yml        # npm run verify, every PR and push to main;
 │                             # byte copy of yeride-kit's template
 │       ├── deploy-all.yml    # Full chain + deploy, on main
@@ -326,10 +324,9 @@ There is no test runner. **`npm run build` is the deploy gate**, and it runs nin
 9. **Dist copy gate** (`check-dist-copy-gate.mjs`) — §5 again, over `dist/`,
    after `astro build`. This is the layer that measures the actual promise.
 
-Items 1–6 are dependency-free and run on every PR (`checks.yml`); 7–9 need
-`npm ci` and run on `main` (`deploy-all.yml`). `npm run verify` (`verify.yml`)
-also runs items 1–6, 8 and 9 on every PR, with ESLint and the Prettier check; its
-item 9 reads a build made without the secrets.
+Items 1–6 need no dependencies. `npm run verify` (`verify.yml`) runs them, items 8
+and 9, ESLint and the Prettier check on every PR; its item 9 reads a build made
+without the secrets. 7–9 run on `main` (`deploy-all.yml`).
 
 A tenth gate, **`check-fee-labels.mjs`**, runs _outside_ the build because it
 needs the network: it asks the live `getFeeSchedule` whether the site can name
