@@ -99,7 +99,17 @@ The `gate` job refuses a short SHA, a dispatch from any other ref, and a commit
 that `git merge-base --is-ancestor` does not find on `main`, before any step
 reads a secret; `build` then checks out that exact commit and asserts it again.
 The `github-pages` environment admits branch `main` only, so a dispatch from a
-branch whose copy of the workflow has no gate cannot deploy either.
+branch whose copy of the workflow has no gate cannot deploy either. That
+copy's `build` job still runs, though, and writes the six `PUBLIC_*` secrets
+into `.env` on the runner: they are repository secrets, readable from any
+branch. They are also inlined into the public site, so nothing secret leaks,
+but "cannot deploy" does not mean "does nothing".
+
+The rule is that the owner dispatches. GitHub enforces less than that: anyone
+with write access can dispatch, and the `github-pages` environment has no
+required reviewer. A run pushed to `main` before this change can also still be
+re-run within GitHub's 30-day window, under the old workflow file. It can only
+redeploy a `main` commit.
 
 ## Manual Deployment
 
@@ -135,7 +145,11 @@ gh workflow run deploy-all.yml -R yeapptech/yeride-website --ref main -f sha=<fu
 
 From the **Actions** tab: select **Deploy Website** (`deploy-all.yml`), click
 **Run workflow**, keep `main` as the branch, paste the SHA, and run it. An
-older `main` SHA is accepted, which is how a rollback is deployed.
+older `main` SHA is accepted, which is how a rollback is deployed. The steps
+come from `main`'s workflow file, but the gate scripts (`npm run build`, the
+fee-label check) come from that older tree, so a rollback runs the gates that
+commit had. A commit older than `scripts/check-fee-labels.mjs` fails the
+deploy at that step.
 
 ## Troubleshooting
 
