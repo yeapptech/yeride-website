@@ -4,7 +4,9 @@ This guide will help you set up the YeRide website for local development.
 
 ## Prerequisites
 
-- **Node.js** 22.6 or later — **not** 20.x. `npm run test:gates` runs
+- **Node.js** 22.22.3 or later on 22.x, or 24.16 or later — **not** 20.x. The lint
+  tools declare that floor (`eslint-plugin-astro`'s `engines`), and `npm ci` on an
+  older Node prints `EBADENGINE`. Separately, `npm run test:gates` runs
   `scripts/service-area.test.mjs` with `--experimental-strip-types` so it can import
   the real `src/lib/serviceArea.ts` rather than keep a second copy of the maths, and
   that flag does not exist before 22.6. On an older Node that control — the last of
