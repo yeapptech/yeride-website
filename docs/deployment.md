@@ -93,7 +93,13 @@ Read it there. What is worth writing down here is what the steps are _for_.
   deploy rather than a live site with a dead pre-registration form.
 - **Upload artifact**, then **Deploy to GitHub Pages** — publish `dist/`.
 
-Triggers: a push to `main`, or a manual run from the **Actions** tab.
+Trigger: a manual dispatch only, from `main`, naming the full 40-character SHA
+of a commit on `main` (yeapptech/yeride-mobile#3663). A merge deploys nothing.
+The `gate` job refuses a short SHA, a dispatch from any other ref, and a commit
+that `git merge-base --is-ancestor` does not find on `main`, before any step
+reads a secret; `build` then checks out that exact commit and asserts it again.
+The `github-pages` environment admits branch `main` only, so a dispatch from a
+branch whose copy of the workflow has no gate cannot deploy either.
 
 ## Manual Deployment
 
@@ -120,26 +126,16 @@ npm run preview
 
 ### Deploy to GitHub Pages
 
-1. Push changes to `main` branch:
+A merge to `main` does not deploy. Deploy a commit that is on `main` by
+dispatching the workflow from `main` with its full SHA:
 
-   ```bash
-   git add .
-   git commit -m "Update site"
-   git push origin main
-   ```
+```bash
+gh workflow run deploy-all.yml -R yeapptech/yeride-website --ref main -f sha=<full 40-character SHA on main>
+```
 
-2. Monitor deployment:
-   - Go to **Actions** tab in GitHub
-   - Watch the workflow progress
-   - Check for any errors
-
-### Trigger Manual Deployment
-
-1. Go to **Actions** tab
-2. Select the **Deploy Website** workflow (`deploy-all.yml`)
-3. Click **Run workflow**
-4. Select `main` branch
-5. Click **Run workflow**
+From the **Actions** tab: select **Deploy Website** (`deploy-all.yml`), click
+**Run workflow**, keep `main` as the branch, paste the SHA, and run it. An
+older `main` SHA is accepted, which is how a rollback is deployed.
 
 ## Troubleshooting
 

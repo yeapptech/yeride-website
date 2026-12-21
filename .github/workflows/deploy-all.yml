@@ -1,25 +1,86 @@
 name: Deploy Website
 
+# Deploys only when the owner dispatches it from main, naming a commit on main
+# (yeapptech/yeride-mobile#3663). A merge deploys nothing. The gate job reads
+# no secret and holds no deploy permission; build re-asserts the same commit
+# after its own checkout, before the first step that reads a secret. The
+# github-pages environment admits branch main only, which stops a dispatch
+# from a branch whose own copy of this file has no gate.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
+    inputs:
+      sha:
+        description: "Full 40-character commit SHA on main to deploy"
+        required: true
+        type: string
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
   cancel-in-progress: false
 
 jobs:
-  build:
+  gate:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout your repository using git
+      - name: Refuse anything but a full SHA dispatched from main
+        env:
+          SHA: ${{ inputs.sha }}
+        run: |
+          if [[ ! "$SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::sha must be a full 40-character lowercase commit SHA"
+            exit 1
+          fi
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "::error::dispatch from main (gh workflow run --ref main)"
+            exit 1
+          fi
+
+      - name: Fetch every branch and tag
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Refuse a SHA that is not on main
+        env:
+          SHA: ${{ inputs.sha }}
+        run: |
+          if [ "$(git cat-file -t "$SHA" 2>/dev/null)" != "commit" ]; then
+            echo "::error::$SHA is not a commit in this repository"
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "$SHA" refs/remotes/origin/main; then
+            echo "::error::$SHA is not on main; refusing to deploy it"
+            exit 1
+          fi
+          echo "$SHA is on main ($(git rev-parse refs/remotes/origin/main))"
+
+  build:
+    needs: gate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the gated SHA
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Confirm the checkout is the gated SHA on main
+        env:
+          SHA: ${{ inputs.sha }}
+        run: |
+          if [ "$(git rev-parse HEAD)" != "$SHA" ]; then
+            echo "::error::checked out $(git rev-parse HEAD), not $SHA"
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "$SHA" refs/remotes/origin/main; then
+            echo "::error::$SHA is not on main; refusing to deploy it"
+            exit 1
+          fi
 
       - name: Setup Node.js
         uses: actions/setup-node@v7
@@ -61,6 +122,9 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

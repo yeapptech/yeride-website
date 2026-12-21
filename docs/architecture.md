@@ -81,7 +81,7 @@ yeride-website/
 │   └── workflows/
 │       ├── verify.yml        # npm run verify, every PR and push to main;
 │                             # byte copy of yeride-kit's template
-│       ├── deploy-all.yml    # Full chain + deploy, on main
+│       ├── deploy-all.yml    # Full chain + deploy of a main SHA, owner dispatch
 │       └── fee-label-drift.yml     # Daily fee-label check
 │
 └── Configuration files
@@ -326,7 +326,7 @@ There is no test runner. **`npm run build` is the deploy gate**, and it runs nin
 
 Items 1–6 need no dependencies. `npm run verify` (`verify.yml`) runs them, items 8
 and 9, ESLint and the Prettier check on every PR; its item 9 reads a build made
-without the secrets. 7–9 run on `main` (`deploy-all.yml`).
+without the secrets. 7–9 run on the deploy (`deploy-all.yml`).
 
 A tenth gate, **`check-fee-labels.mjs`**, runs _outside_ the build because it
 needs the network: it asks the live `getFeeSchedule` whether the site can name
