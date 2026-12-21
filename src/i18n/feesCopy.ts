@@ -55,7 +55,8 @@ export const feesCopy = {
       minimum: "Minimum fare",
       cancellation: "Cancellation fee",
     },
-    unitNote: "Metered per kilometer; the per-mile figure is an exact conversion.",
+    unitNote:
+      "Metered per kilometer; the per-mile figure is an exact conversion.",
     family1H2: "YeRide tech fees",
     family1Lead:
       "Flat, per-trip, published. This is how YeRide earns — never a percentage of the fare.",
@@ -72,7 +73,8 @@ export const feesCopy = {
     // this page owns the charge by name, and distancing language reads as
     // evasion on a page whose whole pitch is transparency (#47).
     otherFamilyH2: "Other charges",
-    otherFamilyLead: "Charges YeRide publishes that this page doesn’t describe yet.",
+    otherFamilyLead:
+      "Charges YeRide publishes that this page doesn’t describe yet.",
     // Phrased around the empty amount, not the "—" that fills it: two charge
     // labels carry em dashes of their own ("Ride technology — to pickup"), so a
     // note explaining "a —" was false about most of the dashes on screen (#47
@@ -91,7 +93,8 @@ export const feesCopy = {
     // total would otherwise overstate take-home on a card fare (#47).
     driverTotalBeforeCard: "Total — before card processing",
     // withheld ledger — one string per cause, never one string for all of them
-    exampleUnpublished: "YeRide hasn’t published an example trip for this area yet.",
+    exampleUnpublished:
+      "YeRide hasn’t published an example trip for this area yet.",
     exampleIncomplete:
       "YeRide’s example trip leaves out one of the charges above, so it wouldn’t add up.",
     exampleUnavailable:
@@ -134,7 +137,8 @@ export const feesCopy = {
       minimum: "Tarifa mínima",
       cancellation: "Cargo por cancelación",
     },
-    unitNote: "Se mide por kilómetro; la cifra por milla es una conversión exacta.",
+    unitNote:
+      "Se mide por kilómetro; la cifra por milla es una conversión exacta.",
     family1H2: "Cargos de tecnología de YeRide",
     family1Lead:
       "Fijos, por viaje y publicados. Así gana YeRide — nunca un porcentaje de la tarifa.",
@@ -148,7 +152,8 @@ export const feesCopy = {
     cardNote:
       "La tarifa estándar de las redes de tarjetas, que paga quien maneja en viajes con tarjeta.",
     otherFamilyH2: "Otros cargos",
-    otherFamilyLead: "Cargos que YeRide publica y que esta página todavía no describe.",
+    otherFamilyLead:
+      "Cargos que YeRide publica y que esta página todavía no describe.",
     gapNote:
       "Un cargo sin monto es uno para el que YeRide todavía no publica una regla que esta página pueda expresar con claridad.",
     exampleH2: "Ejemplo con las tarifas de hoy",

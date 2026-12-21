@@ -47,6 +47,7 @@ www.yeride.com
 ### Custom Domain
 
 The site uses a custom domain configured via:
+
 - `public/CNAME` file containing `www.yeride.com`
 - DNS records pointing to GitHub Pages
 
@@ -70,7 +71,7 @@ sample, which is why it drifted; the real step **is** asserted on every pull
 request (`scripts/check-deploy-env.mjs`, #90) and is one click away, so the copy
 bought nothing it did not also cost.
 
-Read it there. What is worth writing down here is what the steps are *for*.
+Read it there. What is worth writing down here is what the steps are _for_.
 
 - **Create env file** — one `echo` per secret into `.env`, the first redirecting
   with `>` and the five after it appending with `>>`. Astro inlines these at
@@ -120,6 +121,7 @@ npm run preview
 ### Deploy to GitHub Pages
 
 1. Push changes to `main` branch:
+
    ```bash
    git add .
    git commit -m "Update site"
@@ -144,18 +146,22 @@ npm run preview
 ### Build Failures
 
 **TypeScript Errors**
+
 ```bash
 npm run astro check
 ```
+
 Fix any reported type errors before pushing.
 
 **Missing Dependencies**
+
 ```bash
 rm -rf node_modules package-lock.json
 npm install
 ```
 
 **Environment Variable Issues**
+
 - Verify all six `PUBLIC_*` secrets are set in repository settings — the build
   fails naming the ones it could not find (`scripts/check-env.mjs`)
 - Check that the URL ends with a trailing slash
@@ -163,16 +169,19 @@ npm install
 ### Deployment Failures
 
 **Pages Not Updating**
+
 - Check Actions tab for workflow status
 - Verify the workflow completed successfully
 - Clear browser cache or try incognito mode
 
 **404 Errors**
+
 - Verify `public/.nojekyll` file exists
 - Check that routes match page file names
 - Ensure `astro.config.mjs` has correct `site` URL
 
 **Custom Domain Issues**
+
 - Verify `public/CNAME` contains correct domain
 - Check DNS configuration with your domain registrar
 - Wait for DNS propagation (up to 48 hours)
@@ -201,10 +210,12 @@ git push origin main
 ## Environment-Specific Configuration
 
 ### Production
+
 - URL: `https://www.yeride.com`
 - API: Production API endpoint
 
 ### Staging (if applicable)
+
 - Create a separate branch (e.g., `staging`)
 - Configure separate GitHub Pages deployment
 - Use staging API endpoint

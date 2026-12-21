@@ -103,7 +103,11 @@ export const serviceAreaNames: Record<string, Record<Lang, string>> = {
   "us-fl-south-florida": { en: "South Florida", es: "Sur de la Florida" },
 };
 
-export function serviceAreaName(id: string, identifier: string, lang: Lang): string {
+export function serviceAreaName(
+  id: string,
+  identifier: string,
+  lang: Lang,
+): string {
   return (
     serviceAreaNames[id]?.[lang] ??
     identifier
@@ -221,6 +225,10 @@ export function serviceName(id: string, fetched: string, lang: Lang): string {
 }
 
 /** As `serviceName`, for the tier blurb /fare-estimate renders under it. */
-export function serviceDescription(id: string, fetched: string, lang: Lang): string {
+export function serviceDescription(
+  id: string,
+  fetched: string,
+  lang: Lang,
+): string {
   return serviceLabels[id]?.description[lang] ?? fetched;
 }

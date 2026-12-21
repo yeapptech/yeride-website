@@ -79,7 +79,10 @@ const [endpoint, endpointFrom] = resolveEndpoint();
 function resolveEndpoint() {
   if (process.argv[2]) return [process.argv[2], "the command-line argument"];
   if (process.env.PUBLIC_FEE_SCHEDULE_URL)
-    return [process.env.PUBLIC_FEE_SCHEDULE_URL, "PUBLIC_FEE_SCHEDULE_URL in the environment"];
+    return [
+      process.env.PUBLIC_FEE_SCHEDULE_URL,
+      "PUBLIC_FEE_SCHEDULE_URL in the environment",
+    ];
   return [
     fromDotEnv(),
     ".env read directly — no .env.local, no mode files, no quote stripping, no `export ` prefix (#72)",
@@ -99,7 +102,9 @@ function skip(why) {
   // A skip that does not say which URL it failed to reach cannot be told from a
   // skip that reached the wrong one (#72).
   if (endpoint) console.log(`  asked ${endpoint}, URL from ${endpointFrom}`);
-  console.log(`  Nothing was checked: ids the site cannot name would not be seen.`);
+  console.log(
+    `  Nothing was checked: ids the site cannot name would not be seen.`,
+  );
   process.exit(0);
 }
 
@@ -117,7 +122,9 @@ function matchOne(src, re, what) {
  *  source. Reading source text is what the other two gates do; it keeps this
  *  dependency-free and avoids compiling TS to learn four strings. */
 function objectKeys(src, exportName) {
-  const decl = new RegExp(`export const ${exportName}\\b[^=]*=\\s*\\{`).exec(src);
+  const decl = new RegExp(`export const ${exportName}\\b[^=]*=\\s*\\{`).exec(
+    src,
+  );
   if (!decl) throw new Error(`${LABELS} has no "export const ${exportName}"`);
 
   let depth = 0;
@@ -164,12 +171,15 @@ function objectKeys(src, exportName) {
     }
     if (depth === 1) top += c;
   }
-  if (depth !== 0) throw new Error(`${LABELS}: ${exportName} literal is unbalanced`);
+  if (depth !== 0)
+    throw new Error(`${LABELS}: ${exportName} literal is unbalanced`);
 
   return new Set(
-    [...top.matchAll(/(?:^|,)\s*(?:"([^"]+)"|'([^']+)'|([A-Za-z_$][\w$]*))\s*:/g)].map(
-      (m) => m[1] ?? m[2] ?? m[3],
-    ),
+    [
+      ...top.matchAll(
+        /(?:^|,)\s*(?:"([^"]+)"|'([^']+)'|([A-Za-z_$][\w$]*))\s*:/g,
+      ),
+    ].map((m) => m[1] ?? m[2] ?? m[3]),
   );
 }
 
@@ -207,7 +217,8 @@ try {
 // Every area, not just the default one: charge ids are per-area subcollections,
 // so checking one area checks one area (#56's second sub-question). The picker
 // offers all of them, so the site has to be able to name all of them.
-const areas = Array.isArray(index.areas) && index.areas.length ? index.areas : [index.area];
+const areas =
+  Array.isArray(index.areas) && index.areas.length ? index.areas : [index.area];
 const charges = new Map(); // id -> { description, areas: [] }
 const services = new Map(); // id -> { name, areas: [] }
 const unreachable = [];
@@ -225,7 +236,8 @@ for (const area of areas) {
     }
   }
   for (const c of schedule.appCharges ?? []) {
-    if (!charges.has(c.id)) charges.set(c.id, { description: c.description, areas: [] });
+    if (!charges.has(c.id))
+      charges.set(c.id, { description: c.description, areas: [] });
     charges.get(c.id).areas.push(area.id);
   }
   // Ride tiers are a per-area subcollection like charges, so the same
@@ -324,22 +336,42 @@ if (errors.length) {
     console.error(`\n  All three maps are in ${LABELS}.`);
   }
   if (missingCharges.length) {
-    console.error(`  A charge needs an EN and an ES label, a "family" and a "payer". Neither family`);
-    console.error(`  nor payer is a database field, so both are editorial decisions a human has to`);
-    console.error(`  make: getting them wrong states something false about YeRide's economics on`);
-    console.error(`  the page that exists to be trusted about them (copy-map §2.3).`);
+    console.error(
+      `  A charge needs an EN and an ES label, a "family" and a "payer". Neither family`,
+    );
+    console.error(
+      `  nor payer is a database field, so both are editorial decisions a human has to`,
+    );
+    console.error(
+      `  make: getting them wrong states something false about YeRide's economics on`,
+    );
+    console.error(
+      `  the page that exists to be trusted about them (copy-map §2.3).`,
+    );
   }
   if (missingAreas.length) {
-    console.error(`  An area needs a display name in both languages — it is brand copy, not data (#47).`);
+    console.error(
+      `  An area needs a display name in both languages — it is brand copy, not data (#47).`,
+    );
   }
   if (missingServices.length) {
-    console.error(`  A ride tier needs an EN and an ES name and blurb. The tiers are copy, not brand`);
-    console.error(`  names (#65): the brand package names no tier anywhere, so there is nothing to`);
-    console.error(`  keep in English. EN is authored too — it is what the app shows a rider.`);
+    console.error(
+      `  A ride tier needs an EN and an ES name and blurb. The tiers are copy, not brand`,
+    );
+    console.error(
+      `  names (#65): the brand package names no tier anywhere, so there is nothing to`,
+    );
+    console.error(
+      `  keep in English. EN is authored too — it is what the app shows a rider.`,
+    );
   }
   if (defaultAreaUnserved) {
-    console.error(`  The area /fare-estimate prices for is ${SERVICE_AREA}, and it is not a label —`);
-    console.error(`  naming it here would not help. Either the area moved and the constant follows it,`);
+    console.error(
+      `  The area /fare-estimate prices for is ${SERVICE_AREA}, and it is not a label —`,
+    );
+    console.error(
+      `  naming it here would not help. Either the area moved and the constant follows it,`,
+    );
     console.error(`  or it should not have moved (#62).`);
   }
   console.error(`  Endpoint: ${endpoint}`);
@@ -355,6 +387,9 @@ console.log(`  URL from ${endpointFrom}`);
 for (const u of unreachable) console.log(`  area not checked: ${u}`);
 // Not a failure: an unused label renders nothing, and prod and stage legitimately
 // publish different areas, so the same source would fight itself between them.
-for (const id of stale) console.log(`  unused label: "${id}" — no area publishes it any more`);
+for (const id of stale)
+  console.log(`  unused label: "${id}" — no area publishes it any more`);
 for (const id of staleServices)
-  console.log(`  unused service label: "${id}" — no area publishes it any more`);
+  console.log(
+    `  unused service label: "${id}" — no area publishes it any more`,
+  );

@@ -40,7 +40,9 @@ function toRoute(path) {
     : { route: parts.join("/"), lang: "en" };
 }
 
-const routes = walk(PAGES).filter((p) => PAGE_EXT.test(p)).map(toRoute);
+const routes = walk(PAGES)
+  .filter((p) => PAGE_EXT.test(p))
+  .map(toRoute);
 const en = new Set(routes.filter((r) => r.lang === "en").map((r) => r.route));
 const es = new Set(routes.filter((r) => r.lang === "es").map((r) => r.route));
 
@@ -50,23 +52,33 @@ const pending = [];
 for (const route of [...en].sort()) {
   if (EXEMPT.has(route) || es.has(route)) continue;
   if (PENDING[route]) pending.push(`${route} → ${PENDING[route]}`);
-  else errors.push(`/${route} has no /es/${route} — every route ships EN and ES together`);
+  else
+    errors.push(
+      `/${route} has no /es/${route} — every route ships EN and ES together`,
+    );
 }
 
 for (const route of [...es].sort()) {
-  if (!en.has(route)) errors.push(`/es/${route} has no English twin at /${route}`);
+  if (!en.has(route))
+    errors.push(`/es/${route} has no English twin at /${route}`);
 }
 
 for (const [route, ticket] of Object.entries(PENDING)) {
   // Same rule the copy-gate pragma follows: an escape hatch must name the ticket
   // that closes it, or it has no expiry.
   if (!/#\d+(?!\w)/.test(ticket)) {
-    errors.push(`PENDING entry "${route}" must name the ticket that retires it, e.g. "#37"`);
+    errors.push(
+      `PENDING entry "${route}" must name the ticket that retires it, e.g. "#37"`,
+    );
   }
   if (!en.has(route)) {
-    errors.push(`PENDING lists "${route}", but src/pages has no such English page — drop the entry`);
+    errors.push(
+      `PENDING lists "${route}", but src/pages has no such English page — drop the entry`,
+    );
   } else if (es.has(route)) {
-    errors.push(`PENDING lists "${route}" (${ticket}), but /es/${route} now exists — drop the entry`);
+    errors.push(
+      `PENDING lists "${route}" (${ticket}), but /es/${route} now exists — drop the entry`,
+    );
   }
 }
 
@@ -89,7 +101,9 @@ const scope = `${en.size} EN / ${es.size} ES page${en.size === 1 ? "" : "s"}`;
 if (errors.length) {
   console.error(`✗ route parity (${scope})`);
   for (const e of errors) console.error(`  ${e}`);
-  console.error(`\n  Exempt by name: ${[...EXEMPT].join(", ")} (copy-map §6.1).`);
+  console.error(
+    `\n  Exempt by name: ${[...EXEMPT].join(", ")} (copy-map §6.1).`,
+  );
   process.exit(1);
 }
 

@@ -41,8 +41,7 @@ export const ridersCopy = {
   en: {
     eyebrow: "For riders",
     h1: "Pay what the ride is worth.",
-    support:
-      "Your fare goes to the person driving — not to a percentage cut.",
+    support: "Your fare goes to the person driving — not to a percentage cut.",
     pillar2H2: "Same math every trip.",
     pillar2Support:
       "Published rates — base, miles, minutes. The fare follows the ride, not what an app thinks you'll pay.",

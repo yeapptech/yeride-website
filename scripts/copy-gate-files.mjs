@@ -98,7 +98,8 @@ export const SCAN_EXT =
 // verbatim — a claim deleted from a page but left in its sourcemap is still
 // fetchable. The source gate previously listed it as binary; nothing in src/ or
 // public/ is a .map, so that was never a decision either.
-export const BINARY = /\.(png|jpe?g|gif|webp|avif|ico|woff2?|ttf|otf|eot|pdf|mp4|webm|zip|gz)$/i;
+export const BINARY =
+  /\.(png|jpe?g|gif|webp|avif|ico|woff2?|ttf|otf|eot|pdf|mp4|webm|zip|gz)$/i;
 
 // File types where "<" opens a tag because that is the syntax, independent of
 // whether the file is served as-is. .md and .mdx can hold literal HTML; .astro is

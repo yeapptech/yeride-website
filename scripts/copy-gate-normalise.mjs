@@ -138,14 +138,43 @@ const NAME_RUN = /&([a-zA-Z][a-zA-Z0-9]{0,30})/y;
 // disguise a word. This is NOT the full HTML5 set and does not try to be — the
 // "unknown reference blanked / spaced" views cover whatever is missing.
 const NAMED = {
-  amp: "&", lt: "<", gt: ">", quot: '"', apos: "'",
-  nbsp: " ", ensp: " ", emsp: " ", thinsp: " ", hairsp: " ", puncsp: " ",
-  newline: "\n", tab: "\t",
-  shy: "", zwnj: "", zwj: "", lrm: "", rlm: "",
-  mdash: "—", ndash: "–", hellip: "…", middot: "·",
-  lsquo: "‘", rsquo: "’", ldquo: "“", rdquo: "”",
-  dollar: "$", cent: "¢", pound: "£", euro: "€", yen: "¥",
-  copy: "©", reg: "®", trade: "™", deg: "°", sect: "§", para: "¶",
+  amp: "&",
+  lt: "<",
+  gt: ">",
+  quot: '"',
+  apos: "'",
+  nbsp: " ",
+  ensp: " ",
+  emsp: " ",
+  thinsp: " ",
+  hairsp: " ",
+  puncsp: " ",
+  newline: "\n",
+  tab: "\t",
+  shy: "",
+  zwnj: "",
+  zwj: "",
+  lrm: "",
+  rlm: "",
+  mdash: "—",
+  ndash: "–",
+  hellip: "…",
+  middot: "·",
+  lsquo: "‘",
+  rsquo: "’",
+  ldquo: "“",
+  rdquo: "”",
+  dollar: "$",
+  cent: "¢",
+  pound: "£",
+  euro: "€",
+  yen: "¥",
+  copy: "©",
+  reg: "®",
+  trade: "™",
+  deg: "°",
+  sect: "§",
+  para: "¶",
 };
 
 // The invisible class, as a Unicode PROPERTY rather than as eight of its members.
@@ -179,11 +208,25 @@ const IGNORABLE = /^[\p{Default_Ignorable_Code_Point}\p{Cf}]$/u;
 // nothing to this gate, and adding "mdash" would decode text no browser decodes,
 // which is fabrication inside a view this file documents as non-fabricating.
 const NAMED_LEGACY = new Set([
-  "amp", "lt", "gt", "quot", "nbsp", "shy",
-  "copy", "reg", "deg", "sect", "para", "cent", "pound", "yen", "middot",
+  "amp",
+  "lt",
+  "gt",
+  "quot",
+  "nbsp",
+  "shy",
+  "copy",
+  "reg",
+  "deg",
+  "sect",
+  "para",
+  "cent",
+  "pound",
+  "yen",
+  "middot",
 ]);
 
-const cp = (n) => (Number.isFinite(n) && n >= 0 && n <= 0x10ffff ? String.fromCodePoint(n) : "");
+const cp = (n) =>
+  Number.isFinite(n) && n >= 0 && n <= 0x10ffff ? String.fromCodePoint(n) : "";
 
 /** One numeric reference's value, by HTML5's rules rather than by clamping.
  *
@@ -198,7 +241,13 @@ const cp = (n) => (Number.isFinite(n) && n >= 0 && n <= 0x10ffff ? String.fromCo
  *  change a verdict. Add the table if a pattern ever keys on a dash or a curly
  *  quote as a literal. */
 function numericCodePoint(n) {
-  if (!Number.isFinite(n) || n === 0 || n > 0x10ffff || (n >= 0xd800 && n <= 0xdfff)) return "�";
+  if (
+    !Number.isFinite(n) ||
+    n === 0 ||
+    n > 0x10ffff ||
+    (n >= 0xd800 && n <= 0xdfff)
+  )
+    return "�";
   return String.fromCodePoint(n);
 }
 
@@ -221,7 +270,10 @@ function readReference(raw, i) {
   const num = NUMERIC.exec(raw);
   if (num) {
     const digits = num[1] ? num[2] : num[3];
-    return { length: num[0].length, decoded: numericCodePoint(parseInt(digits, num[1] ? 16 : 10)) };
+    return {
+      length: num[0].length,
+      decoded: numericCodePoint(parseInt(digits, num[1] ? 16 : 10)),
+    };
   }
 
   NAME_RUN.lastIndex = i;
@@ -231,12 +283,16 @@ function readReference(raw, i) {
 
   if (raw[i + 1 + name.length] === ";") {
     const named = NAMED[name.toLowerCase()];
-    return { length: name.length + 2, decoded: named === undefined ? null : named };
+    return {
+      length: name.length + 2,
+      decoded: named === undefined ? null : named,
+    };
   }
 
   for (let len = name.length; len > 0; len--) {
     const prefix = name.slice(0, len).toLowerCase();
-    if (NAMED_LEGACY.has(prefix)) return { length: len + 1, decoded: NAMED[prefix] };
+    if (NAMED_LEGACY.has(prefix))
+      return { length: len + 1, decoded: NAMED[prefix] };
   }
   return null;
 }
@@ -346,7 +402,8 @@ function decodeEscape(raw, i, css = false) {
 // tell those apart — a browser cannot either — and the built tree contains none
 // today. That is a measurement, not a guarantee, and it is the reason the tag views
 // remain something the dist gate's ALLOWED list has to be able to answer for.
-const TAG_OPEN = /<(?:!--|!\[CDATA\[|!doctype|\?[a-z]|\/?[a-z][a-z0-9:._-]*(?=[\s/>]))/iy;
+const TAG_OPEN =
+  /<(?:!--|!\[CDATA\[|!doctype|\?[a-z]|\/?[a-z][a-z0-9:._-]*(?=[\s/>]))/iy;
 
 /** Whether a tag, comment or CDATA section opens at `raw[i]`. Sticky rather than
  *  applied to a slice: the name run is unbounded, and slicing a fixed two
@@ -410,7 +467,12 @@ export function tagEnd(raw, i) {
  */
 function view(
   raw,
-  { tags = "keep", unknownReference = "keep", escapes = false, cssEscapes = false },
+  {
+    tags = "keep",
+    unknownReference = "keep",
+    escapes = false,
+    cssEscapes = false,
+  },
 ) {
   const out = [];
   const map = [];
@@ -461,7 +523,7 @@ function view(
     for (const ch of s) emit(ch, at);
   };
 
-  for (let i = 0; i < raw.length; ) {
+  for (let i = 0; i < raw.length;) {
     const ch = raw[i];
 
     if (tags !== "keep" && ch === "<" && opensTag(raw, i)) {
@@ -528,12 +590,37 @@ function view(
 // finite and view() only stopped fabricating under `drop` once #68's review
 // forced the inter-element-whitespace rule.
 const VIEWS = [
-  { name: "plain",            markupOnly: false, fabricates: false, opts: {} },
-  { name: "tags-removed",     markupOnly: true,  fabricates: false, opts: { tags: "drop" } },
-  { name: "tags-as-space",    markupOnly: true,  fabricates: true,  opts: { tags: "space" } },
-  { name: "escapes-decoded",  markupOnly: false, fabricates: false, opts: { escapes: true } },
-  { name: "entities-blanked", markupOnly: true,  fabricates: false, opts: { tags: "drop", unknownReference: "blank" } },
-  { name: "entities-spaced",  markupOnly: false, fabricates: true,  opts: { tags: "space", unknownReference: "space" } },
+  { name: "plain", markupOnly: false, fabricates: false, opts: {} },
+  {
+    name: "tags-removed",
+    markupOnly: true,
+    fabricates: false,
+    opts: { tags: "drop" },
+  },
+  {
+    name: "tags-as-space",
+    markupOnly: true,
+    fabricates: true,
+    opts: { tags: "space" },
+  },
+  {
+    name: "escapes-decoded",
+    markupOnly: false,
+    fabricates: false,
+    opts: { escapes: true },
+  },
+  {
+    name: "entities-blanked",
+    markupOnly: true,
+    fabricates: false,
+    opts: { tags: "drop", unknownReference: "blank" },
+  },
+  {
+    name: "entities-spaced",
+    markupOnly: false,
+    fabricates: true,
+    opts: { tags: "space", unknownReference: "space" },
+  },
 ];
 
 /**
@@ -555,7 +642,11 @@ export function viewsOf(raw, { markup, includeFabricating, css = false }) {
     // has to tell an honest reading from an exaggerated one: a view that can
     // invent a phrase may ACCUSE, never excuse.
     fabricates: v.fabricates,
-    ...view(raw, { ...v.opts, ...(markup ? {} : { tags: "keep" }), cssEscapes: css }),
+    ...view(raw, {
+      ...v.opts,
+      ...(markup ? {} : { tags: "keep" }),
+      cssEscapes: css,
+    }),
   }));
 }
 
@@ -659,7 +750,10 @@ export function permissionsIn(views, patterns) {
  *  phrase, and it accuses a permitted phrase that has a gap of its own. */
 export function isPermitted(permissions, at, offsets) {
   const permitted = permissions.get(at);
-  return !!permitted && permitted.some((allowed) => offsets.every((o) => allowed.has(o)));
+  return (
+    !!permitted &&
+    permitted.some((allowed) => offsets.every((o) => allowed.has(o)))
+  );
 }
 
 /** Every match of `patterns` in every view, as
@@ -709,7 +803,8 @@ export function matchesIn(views, patterns) {
  */
 export function lineIndex(text) {
   const starts = [0];
-  for (let i = 0; i < text.length; i++) if (text[i] === "\n") starts.push(i + 1);
+  for (let i = 0; i < text.length; i++)
+    if (text[i] === "\n") starts.push(i + 1);
   return {
     starts,
     at: (offset) => {

@@ -11,14 +11,15 @@ The base layout template for all pages.
 **Location:** `src/layouts/BaseLayout.astro`
 
 **Props:**
-| Prop | Type | Required | Description |
-|------|------|----------|-------------|
-| `title` | `string` | yes | `<title>`, per copy-map §4 |
-| `description` | `string` | no | Meta description, per copy-map §4 |
-| `lang` | `"en" \| "es"` | no (`"en"`) | Sets `<html lang>` and the chrome's language |
-| `headerGround` | `"paper" \| "yellow" \| "ink"` | no (`"paper"`) | The ground the header sits on, so it merges with the page's first section |
-| `alternates` | `boolean` | no (`true`) | EN/ES `hreflang` pair + `x-default`. Only `/404` and `/redirect` pass `false` — they are single-file by design (copy-map §3.10–§3.11) |
-| `bilingual` | `boolean` | no (`false`) | Ships **both** languages of the header and footer and reveals one client-side. The same two pages that pass `alternates={false}` pass this, and no others (wayfinder #39) |
+
+| Prop           | Type                           | Required       | Description                                                                                                                                                               |
+| -------------- | ------------------------------ | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `title`        | `string`                       | yes            | `<title>`, per copy-map §4                                                                                                                                                |
+| `description`  | `string`                       | no             | Meta description, per copy-map §4                                                                                                                                         |
+| `lang`         | `"en" \| "es"`                 | no (`"en"`)    | Sets `<html lang>` and the chrome's language                                                                                                                              |
+| `headerGround` | `"paper" \| "yellow" \| "ink"` | no (`"paper"`) | The ground the header sits on, so it merges with the page's first section                                                                                                 |
+| `alternates`   | `boolean`                      | no (`true`)    | EN/ES `hreflang` pair + `x-default`. Only `/404` and `/redirect` pass `false` — they are single-file by design (copy-map §3.10–§3.11)                                     |
+| `bilingual`    | `boolean`                      | no (`false`)   | Ships **both** languages of the header and footer and reveals one client-side. The same two pages that pass `alternates={false}` pass this, and no others (wayfinder #39) |
 
 **`bilingual` mode.** GitHub Pages serves one root `404.html` for every missing path, so a
 Spanish visitor at `/es/anything` lands on the English build of `/404`. Header and footer are
@@ -85,11 +86,12 @@ Rendered by `BaseLayout`; pages do not import it directly.
 **Location:** `src/components/Header.astro`
 
 **Props:**
-| Prop | Type | Required | Description |
-|------|------|----------|-------------|
-| `lang` | `"en" \| "es"` | no (`"en"`) | Selects the nav copy |
-| `ground` | `"paper" \| "yellow" \| "ink"` | no (`"paper"`) | Picks the legal mark for that ground and inverts link tones on ink. The lockup embeds the primary mark, which `logo.md` forbids on Cab Yellow, so yellow takes the app-icon scheme and ink the reversed mark |
-| `toggleHref` | `string` | **yes** | The same page in the other language |
+
+| Prop         | Type                           | Required       | Description                                                                                                                                                                                                  |
+| ------------ | ------------------------------ | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `lang`       | `"en" \| "es"`                 | no (`"en"`)    | Selects the nav copy                                                                                                                                                                                         |
+| `ground`     | `"paper" \| "yellow" \| "ink"` | no (`"paper"`) | Picks the legal mark for that ground and inverts link tones on ink. The lockup embeds the primary mark, which `logo.md` forbids on Cab Yellow, so yellow takes the app-icon scheme and ink the reversed mark |
+| `toggleHref` | `string`                       | **yes**        | The same page in the other language                                                                                                                                                                          |
 
 **Navigation items** (order is fixed — audience pages, then the two proof pages, then the
 toggle): Drivers / Maneja, Riders / Viaja, Fees / Tarifas, Fare estimate / Estimar tarifa,
@@ -105,8 +107,9 @@ Site footer — copy per copy-map §1.2. Rendered by `BaseLayout`.
 **Location:** `src/components/Footer.astro`
 
 **Props:**
-| Prop | Type | Required | Description |
-|------|------|----------|-------------|
+
+| Prop   | Type           | Required    | Description                    |
+| ------ | -------------- | ----------- | ------------------------------ |
 | `lang` | `"en" \| "es"` | no (`"en"`) | Selects the link and line copy |
 
 **Links:** About, Contact, Privacy Policy, Terms, plus the place, entity and copyright
@@ -137,22 +140,22 @@ The pre-registration form, embedded on `/drivers` and `/riders` and their `/es/`
 
 **Props**
 
-| Prop | Type | Required | Notes |
-|---|---|---|---|
-| `lang` | `"en" \| "es"` | yes | Selects the copy set from `src/i18n/formCopy.ts` |
-| `role` | `"driver" \| "rider"` | yes | Pre-set by the page — there is no role dropdown |
-| `heading` | `string` | yes | Form heading, per page (§3.2, §3.3) |
-| `sub` | `string` | yes | Line beneath the heading |
+| Prop      | Type                  | Required | Notes                                            |
+| --------- | --------------------- | -------- | ------------------------------------------------ |
+| `lang`    | `"en" \| "es"`        | yes      | Selects the copy set from `src/i18n/formCopy.ts` |
+| `role`    | `"driver" \| "rider"` | yes      | Pre-set by the page — there is no role dropdown  |
+| `heading` | `string`              | yes      | Form heading, per page (§3.2, §3.3)              |
+| `sub`     | `string`              | yes      | Line beneath the heading                         |
 
 **Form fields**
 
-| Field | Type | Validation |
-|---|---|---|
-| First name | text | Required |
-| Last name | text | Required |
-| Email | email | Required, `local@domain.tld` shape |
-| Phone | tel | Required, E.164 after formatting characters are stripped: `+`, a country code not starting with 0, 10–15 digits total |
-| `role` | hidden | Set by the `role` prop |
+| Field      | Type   | Validation                                                                                                            |
+| ---------- | ------ | --------------------------------------------------------------------------------------------------------------------- |
+| First name | text   | Required                                                                                                              |
+| Last name  | text   | Required                                                                                                              |
+| Email      | email  | Required, `local@domain.tld` shape                                                                                    |
+| Phone      | tel    | Required, E.164 after formatting characters are stripped: `+`, a country code not starting with 0, 10–15 digits total |
+| `role`     | hidden | Set by the `role` prop                                                                                                |
 
 **There are no password fields.** The endpoint accepts five fields and `password` is not
 one of them, so collecting a password would send it over the wire to be discarded. See the
@@ -177,7 +180,7 @@ row — it does not create an account:
 
 The phone goes over the wire as E.164 because the endpoint dedupes on an exact string
 match. Outcomes are keyed off the response `code`, not the status: it returns 409 for a
-duplicate email *and* a duplicate phone, so the status alone cannot tell them apart. The
+duplicate email _and_ a duplicate phone, so the status alone cannot tell them apart. The
 raw API error string is logged, never displayed.
 
 **Usage**
@@ -227,9 +230,9 @@ Store listing exists.
 
 **Props**
 
-| Prop | Type | Required | Notes |
-|---|---|---|---|
-| `lang` | `"en" \| "es"` | yes | Selects the copy set from `src/i18n/formCopy.ts` |
+| Prop   | Type           | Required | Notes                                            |
+| ------ | -------------- | -------- | ------------------------------------------------ |
+| `lang` | `"en" \| "es"` | yes      | Selects the copy set from `src/i18n/formCopy.ts` |
 
 ## Fee Components
 
@@ -240,9 +243,9 @@ layout (#36).
 
 **Props**
 
-| Prop | Type | Required | Notes |
-|---|---|---|---|
-| `lang` | `"en" \| "es"` | yes | Selects the copy set from `src/i18n/feesCopy.ts` |
+| Prop   | Type           | Required | Notes                                            |
+| ------ | -------------- | -------- | ------------------------------------------------ |
+| `lang` | `"en" \| "es"` | yes      | Selects the copy set from `src/i18n/feesCopy.ts` |
 
 **Usage**
 
@@ -267,7 +270,7 @@ and none of them should be relaxed without reading #47:
    family**; it renders in a neutral panel, keeps the backend `description` verbatim in
    both languages, and carries no family's notes.
 3. The example ledger claims the money reconciles across both columns, so it is
-   **withheld entirely** — never shown short — if any charge is unclassified *or* is
+   **withheld entirely** — never shown short — if any charge is unclassified _or_ is
    missing an amount in `example.appCharges`.
 
 The ledger splits by `payer`, never by family: YeRide's charges come out of the
@@ -292,9 +295,9 @@ numbers, an Ink close linking `/fees`. Replaced `FareEstimateForm` and
 
 **Props**
 
-| Prop | Type | Required | Notes |
-|---|---|---|---|
-| `lang` | `"en" \| "es"` | yes | Selects the copy set from `src/i18n/fareEstimateCopy.ts` |
+| Prop   | Type           | Required | Notes                                                    |
+| ------ | -------------- | -------- | -------------------------------------------------------- |
+| `lang` | `"en" \| "es"` | yes      | Selects the copy set from `src/i18n/fareEstimateCopy.ts` |
 
 **Usage**
 
@@ -353,7 +356,7 @@ on `/es/fare-estimate`. Here a missing name is a defect, so it fails the build.
 
 1. **It shows the fare and nothing else about money.** `estimateFares` used to also
    return `appCharges`/`appChargesTotal`, and `ServiceEstimate` deliberately did not
-   declare them, so no page could render them by accident. They are the *driver's* cost
+   declare them, so no page could render them by accident. They are the _driver's_ cost
    in both payment flows — itemising them beside a rider's fare would claim the rider
    pays money they do not (copy map §3.5, amended under #47). The endpoint has since
    withdrawn the fields entirely (yeride-functions#47), on the strength of this
@@ -421,10 +424,10 @@ arrives at to be sold something, so it is a reading column on paper.
 
 **Props**
 
-| Prop | Type | Required | Notes |
-|---|---|---|---|
-| `lang` | `"en" \| "es"` | yes | Selects the language from `src/i18n/legalCopy.ts` |
-| `doc` | `"privacy" \| "terms"` | yes | Selects which of the two documents to render |
+| Prop   | Type                   | Required | Notes                                             |
+| ------ | ---------------------- | -------- | ------------------------------------------------- |
+| `lang` | `"en" \| "es"`         | yes      | Selects the language from `src/i18n/legalCopy.ts` |
+| `doc`  | `"privacy" \| "terms"` | yes      | Selects which of the two documents to render      |
 
 Both axes are needed, so this is the one page component that takes more than `lang` — it
 still resolves its own copy from `src/i18n/`, which is the part of the contract that
@@ -447,13 +450,13 @@ plain, so the copy in `src/i18n/legalCopy.ts` remains strings rather than markup
 **The `copy-gate-allow` pragmas.** `legalCopy.ts` states that YeRide provides no
 insurance. Copy-map §5 gates that word on #48 and the gate matches patterns, not meaning,
 so it cannot tell that denial from a claim — hence the pragmas, which print on every build.
-When #48 lands the statements become *false* and must be rewritten, not merely un-pragma'd.
+When #48 lands the statements become _false_ and must be rewritten, not merely un-pragma'd.
 
 Those pragmas are stripped by the build, so the same sentences are blessed a **second** time
 in `scripts/check-dist-copy-gate.mjs`'s `ALLOWED` list, keyed to the built pages (#57) — by
 path, matched text and an exact count. One pragma does not mean one allowance: a pragma
 covers its own line and the line below, and §5's `/\b(seguros?|aseguranza|p[óo]liza)\b/`
-can match **twice in one sentence** — *"el número de póliza de seguro del vehículo"* is two
+can match **twice in one sentence** — _"el número de póliza de seguro del vehículo"_ is two
 words, one sentence. Nor are they all denials: two of them name the vehicle's insurance
 policy number as a field the app collects, and terms §7 states the driver's own duty under
 Fla. Stat. § 627.748(7).
@@ -464,8 +467,8 @@ all moved at least once, and a count written in prose is the one copy of it that
 fail when it drifts: this paragraph said "four pragmas, five entries" while the source
 carried twelve. `npm run checks` prints the live set on every run. That both lists are
 self-cleaning is the real safeguard — an entry that stops matching, or matches a different
-number of times, fails the build — so editing a legal sentence containing *insurance*,
-*seguro* or *póliza*, even to add a second one, fails until both are updated. That cost is
+number of times, fails the build — so editing a legal sentence containing _insurance_,
+_seguro_ or _póliza_, even to add a second one, fails until both are updated. That cost is
 the point: adding one is a decision.
 
 ### NotFoundPage / RedirectPage
@@ -499,9 +502,10 @@ The body of `/contact` and `/es/contact` (wayfinder #39).
 **Location:** `src/components/ContactPage.astro`
 
 **Props:**
-| Prop | Type | Required | Description |
-|------|------|----------|-------------|
-| `lang` | `"en" \| "es"` | **yes** | Selects the copy |
+
+| Prop   | Type           | Required | Description      |
+| ------ | -------------- | -------- | ---------------- |
+| `lang` | `"en" \| "es"` | **yes**  | Selects the copy |
 
 Copy: `src/i18n/utilityCopy.ts` (`contactCopy`), verbatim from copy-map §3.7. Takes `lang`
 alone and resolves its own copy, the contract every page component here follows.
@@ -520,7 +524,7 @@ carried an embedded Tally form until #39 amended §3.7 to drop it. Three things 
   outside the repo, invisible to the copy map and to both copy gates. §3.7 had no cells for
   them at all, where §2.2 specifies every label and placeholder of the pre-registration form
   in both languages.
-- **Tally has no runtime localisation**, so `/es/contact` needed a *second* form, authored
+- **Tally has no runtime localisation**, so `/es/contact` needed a _second_ form, authored
   in Spanish and kept in sync by hand forever. That blocked the page in both languages under
   §0.1, and an English form under Spanish chrome is the half-translated page #65 was
   re-opened over.
@@ -543,9 +547,10 @@ The body of `/about` and `/es/about` (wayfinder #85).
 **Location:** `src/components/AboutPage.astro`
 
 **Props:**
-| Prop | Type | Required | Description |
-|------|------|----------|-------------|
-| `lang` | `"en" \| "es"` | **yes** | Selects the copy |
+
+| Prop   | Type           | Required | Description      |
+| ------ | -------------- | -------- | ---------------- |
+| `lang` | `"en" \| "es"` | **yes**  | Selects the copy |
 
 Copy: `src/i18n/aboutCopy.ts` (`aboutCopy`), verbatim from copy-map §3.6. Takes `lang` alone
 and resolves its own copy, the contract every page component here follows.
@@ -615,13 +620,13 @@ All components use Tailwind's responsive prefixes:
 
 JavaScript is used sparingly, and **exactly five files carry a `<script>`**:
 
-| File | What its script is for |
-|---|---|
-| `PreRegistrationForm.astro` | Field validation and the POST to the register endpoint |
-| `FeeSchedule.astro` | Fetches the live fee schedule and renders the rate card |
-| `FareEstimatePage.astro` | Google Maps, autocomplete, Directions, and the `estimateFares` call |
-| `RedirectPage.astro` | The bounce to the `yeride://register` deep link |
-| `BaseLayout.astro` | `bilingual` mode's language stamp — inline, and it must stay inline |
+| File                        | What its script is for                                              |
+| --------------------------- | ------------------------------------------------------------------- |
+| `PreRegistrationForm.astro` | Field validation and the POST to the register endpoint              |
+| `FeeSchedule.astro`         | Fetches the live fee schedule and renders the rate card             |
+| `FareEstimatePage.astro`    | Google Maps, autocomplete, Directions, and the `estimateFares` call |
+| `RedirectPage.astro`        | The bounce to the `yeride://register` deep link                     |
+| `BaseLayout.astro`          | `bilingual` mode's language stamp — inline, and it must stay inline |
 
 There is **no mobile menu toggle and no smooth scrolling**; this section described both
 until #42's audit, along with a `#menu-toggle` / `#mobile-menu` sample for elements that
@@ -636,12 +641,12 @@ survived.
 Four brand colours, and only these. They come from the `@yeapptech/yeride-brand` Tailwind
 preset — **never restate the hex values** (CONSUMING.md; wayfinder #35):
 
-| Token | Class | Notes |
-|---|---|---|
-| Cab Yellow | `cab-yellow` | Hero grounds. Legal as **text** only on dark grounds (#33) |
-| Ink | `ink` | Body text on paper; the dark band's ground |
-| Paper | `paper` | Page ground; text on ink |
-| Pullman Brown | `pullman-brown` | Hover state for ink buttons; validation errors |
+| Token         | Class           | Notes                                                      |
+| ------------- | --------------- | ---------------------------------------------------------- |
+| Cab Yellow    | `cab-yellow`    | Hero grounds. Legal as **text** only on dark grounds (#33) |
+| Ink           | `ink`           | Body text on paper; the dark band's ground                 |
+| Paper         | `paper`         | Page ground; text on ink                                   |
+| Pullman Brown | `pullman-brown` | Hover state for ink buttons; validation errors             |
 
 The green/grey palette documented here before was pre-brand and no longer exists in the
 build.

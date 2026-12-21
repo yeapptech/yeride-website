@@ -231,7 +231,11 @@ const extensionOf = (path) => {
 // two source roots. Naming what went unread is how that narrowing stays visible
 // instead of being rediscovered.
 const unreadTypes = [
-  ...new Set(everything.filter((p) => !SCAN_EXT.test(p) && !BINARY.test(p)).map(extensionOf)),
+  ...new Set(
+    everything
+      .filter((p) => !SCAN_EXT.test(p) && !BINARY.test(p))
+      .map(extensionOf),
+  ),
 ].sort();
 
 for (const file of files) {
@@ -267,7 +271,9 @@ for (const file of files) {
     if (!pragma) {
       errors.push(`${where}  ${hit} — ${why}`);
     } else if (!TICKET.test(pragma.reason)) {
-      errors.push(`${where}  copy-gate-allow must name the ticket that retires it, e.g. "#48"`);
+      errors.push(
+        `${where}  copy-gate-allow must name the ticket that retires it, e.g. "#48"`,
+      );
       pragma.used = true;
     } else {
       pragma.used = true;
@@ -314,7 +320,10 @@ for (const file of files) {
 
   // Pass 2 — the same patterns over the normalised views. Only hits pass 1 could
   // not see are printed, each naming the view that found it.
-  for (const { at, text, view: viewName, span, offsets } of matchesIn(views, PATTERNS)) {
+  for (const { at, text, view: viewName, span, offsets } of matchesIn(
+    views,
+    PATTERNS,
+  )) {
     if (isPermitted(permissions, at, offsets)) continue;
     const start = lineAt(span[0]);
     const id = key(start, at, text);
@@ -390,7 +399,9 @@ for (const file of files) {
 }
 
 for (const p of unusedPragmas(pragmas)) {
-  errors.push(`${p.file}:${p.line}  copy-gate-allow matches nothing any more — delete it`);
+  errors.push(
+    `${p.file}:${p.line}  copy-gate-allow matches nothing any more — delete it`,
+  );
 }
 
 // Copy-map §3.4 suspends the family-2 heading, lead and insurance note "until
@@ -407,7 +418,8 @@ const LABELS = "src/i18n/feeLabels.ts";
 // do have to be rewritten when #48 lands, since the statement becomes false;
 // that is recorded on #48 itself rather than enforced by this rule, which would
 // otherwise demand the legal pages drop a pragma they still need.
-const SUSPENSION = /^src[/\\](i18n[/\\]fee(Labels|sCopy)\.ts|components[/\\]FeeSchedule\.astro)$/;
+const SUSPENSION =
+  /^src[/\\](i18n[/\\]fee(Labels|sCopy)\.ts|components[/\\]FeeSchedule\.astro)$/;
 const suspended = pragmas.filter(
   (p) => /#48(?!\w)/.test(p.reason) && SUSPENSION.test(p.file),
 );
@@ -437,15 +449,25 @@ if (suspended.length) {
 if (errors.length) {
   console.error(`✗ copy gate (${scanned} files)`);
   for (const e of errors) console.error(`  ${e}`);
-  for (const ext of unreadTypes) console.error(`  not read: ${ext} — add it to SCAN_EXT if it can carry copy`);
+  for (const ext of unreadTypes)
+    console.error(
+      `  not read: ${ext} — add it to SCAN_EXT if it can carry copy`,
+    );
   console.error(`\n  The list is docs/copy-map.md §5.`);
-  console.error(`  To keep a string that does not run, put "// copy-gate-allow: <why> (#ticket)"`);
-  console.error(`  on the line directly above it, or ahead of it on its own line. The pragma`);
-  console.error(`  must OPEN its comment — a comment opener elsewhere on the line does not`);
+  console.error(
+    `  To keep a string that does not run, put "// copy-gate-allow: <why> (#ticket)"`,
+  );
+  console.error(
+    `  on the line directly above it, or ahead of it on its own line. The pragma`,
+  );
+  console.error(
+    `  must OPEN its comment — a comment opener elsewhere on the line does not`,
+  );
   console.error(`  count, so a "//" inside a URL will not do it (#100).`);
   process.exit(1);
 }
 
 console.log(`✓ copy gate (${scanned} files)`);
 for (const a of allowed) console.log(`  allowed: ${a}`);
-for (const ext of unreadTypes) console.log(`  not read: ${ext} — add it to SCAN_EXT if it can carry copy`);
+for (const ext of unreadTypes)
+  console.log(`  not read: ${ext} — add it to SCAN_EXT if it can carry copy`);

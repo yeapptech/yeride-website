@@ -14,10 +14,10 @@ footer in `index.astro`, `navBar.astro` and `src/data/navData.ts` were all
 deleted by #35; none of them exist. If you are looking for a second copy to keep
 in sync, there isn't one.
 
-| Surface | File | Links today |
-|---|---|---|
-| Header | `src/components/Header.astro` | `/drivers`, `/riders`, `/fees`, `/fare-estimate`, then the EN⇄ES toggle |
-| Footer | `src/components/Footer.astro` | `/about`, `/contact`, `/privacy-policy`, `/terms`, plus the X link |
+| Surface | File                          | Links today                                                             |
+| ------- | ----------------------------- | ----------------------------------------------------------------------- |
+| Header  | `src/components/Header.astro` | `/drivers`, `/riders`, `/fees`, `/fare-estimate`, then the EN⇄ES toggle |
+| Footer  | `src/components/Footer.astro` | `/about`, `/contact`, `/privacy-policy`, `/terms`, plus the X link      |
 
 Both are rendered by `BaseLayout` on every page, so both reach the whole site.
 
@@ -49,7 +49,7 @@ the toggle (§1.1). Don't reorder it to fit a new entry.
   them (#44), but the parity check does not see them — it reads filenames. If you
   add an alias, add its `/es/` counterpart in the same edit.
 - **`/404` and `/redirect`** are single files serving both languages
-  (`bilingual` mode, #39). In `bilingual` mode `BaseLayout` renders *two* copies
+  (`bilingual` mode, #39). In `bilingual` mode `BaseLayout` renders _two_ copies
   of the header and footer, one per language, and reveals one client-side — so
   these pages do have a footer, and your one edit reaches both copies.
 

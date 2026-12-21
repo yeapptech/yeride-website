@@ -118,7 +118,8 @@ export const fareEstimateCopy: Record<Lang, typeof en> = {
       "Todo estimado aquí usa las tarifas de esta área, incluso para una ruta fuera de ella — un precio no significa que YeRide opere allí.",
     feeLink: "Ver el tarifario completo",
     noRouteError: "No encontramos una ruta entre esos dos lugares.",
-    serviceError: "No pudimos calcular el estimado ahora. Intenta de nuevo en un momento.",
+    serviceError:
+      "No pudimos calcular el estimado ahora. Intenta de nuevo en un momento.",
     // "esa zona", not "esa área" — verbatim from §3.5, and left alone on
     // purpose despite `areaNote` above deliberately saying "esta área".
     //

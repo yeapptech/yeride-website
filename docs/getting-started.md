@@ -66,17 +66,17 @@ The site will be available at [http://localhost:4321](http://localhost:4321).
 
 ## Available Scripts
 
-| Command | Description |
-|---------|-------------|
-| `npm run dev` | Start development server at `localhost:4321` |
-| `npm run checks` | The gates a pull request must pass — needs neither dependencies nor secrets |
-| `npm run test:gates` | The control sets alone (also run first by `npm run checks`) |
-| `npm run build` | `npm run checks`, then the env check, `astro check`, `astro build` and the dist copy gate |
-| `npm run preview` | Preview production build locally |
-| `npx astro check` | Type-check alone |
-| `npm run check:env` | The env gate alone (needs a filled-in `.env`) |
-| `npm run check:dist` | The dist copy gate alone (needs a `dist/`) |
-| `npm run check:fee-labels` | Every published charge/area/tier id has an EN/ES label (needs the network) |
+| Command                    | Description                                                                               |
+| -------------------------- | ----------------------------------------------------------------------------------------- |
+| `npm run dev`              | Start development server at `localhost:4321`                                              |
+| `npm run checks`           | The gates a pull request must pass — needs neither dependencies nor secrets               |
+| `npm run test:gates`       | The control sets alone (also run first by `npm run checks`)                               |
+| `npm run build`            | `npm run checks`, then the env check, `astro check`, `astro build` and the dist copy gate |
+| `npm run preview`          | Preview production build locally                                                          |
+| `npx astro check`          | Type-check alone                                                                          |
+| `npm run check:env`        | The env gate alone (needs a filled-in `.env`)                                             |
+| `npm run check:dist`       | The dist copy gate alone (needs a `dist/`)                                                |
+| `npm run check:fee-labels` | Every published charge/area/tier id has an EN/ES label (needs the network)                |
 
 `npm run build` is a chain of gates, not just a compile: what each one asserts, and
 why it exists, is in [CLAUDE.md](../CLAUDE.md). Run `npm run checks` before opening a

@@ -70,7 +70,7 @@ offending line.
 8. **Scripts**: a `<script>` using `import` must NOT be `is:inline`; an
    `is:inline` script cannot use imports and needs `define:vars` for values.
    Astro does not evaluate expressions inside `<script>`/`<style>` bodies, so a
-   `` {`…`} `` wrapper there ships as literal text — check for it, it fails
+   ``{`…`}`` wrapper there ships as literal text — check for it, it fails
    silently and passes every gate (#39).
 9. **No `@apply`** in any `<style>` block — this repo forbids it. Utility
    classes directly, mobile-first (`sm`, `md`, `lg`).

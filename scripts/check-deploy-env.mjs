@@ -114,7 +114,8 @@ const STEP = "Create env file";
 // trailing pipe, a second redirect or a stray argument all mean something this
 // cannot reason about, and should be reported as unrecognised rather than read
 // past.
-const ECHO = /^echo\s+"(PUBLIC_[A-Z0-9_]+)=\$\{\{\s*secrets\.([A-Za-z0-9_]+)\s*\}\}"\s*(>>?)\s*(\S+)$/;
+const ECHO =
+  /^echo\s+"(PUBLIC_[A-Z0-9_]+)=\$\{\{\s*secrets\.([A-Za-z0-9_]+)\s*\}\}"\s*(>>?)\s*(\S+)$/;
 
 // Any line that redirects into .env, whatever it writes. `2> .env` and the like
 // do not match, because the operator must be preceded by whitespace or start of
@@ -136,9 +137,13 @@ if (!existsSync(FILE)) {
   );
 }
 
-const lines = readFileSync(FILE, "utf8").split("\n").map((l) => l.replace(/\r$/, ""));
+const lines = readFileSync(FILE, "utf8")
+  .split("\n")
+  .map((l) => l.replace(/\r$/, ""));
 
-const stepAt = lines.findIndex((l) => new RegExp(`^\\s*-\\s+name:\\s*${STEP}\\s*$`).test(l));
+const stepAt = lines.findIndex((l) =>
+  new RegExp(`^\\s*-\\s+name:\\s*${STEP}\\s*$`).test(l),
+);
 if (stepAt === -1) {
   fail(
     `✗ deploy env — no "${STEP}" step in ${FILE}, so nothing was checked`,
@@ -183,7 +188,11 @@ for (const { text, lineNo } of block) {
   if (m) written.push({ name: m[1], secret: m[2], target: m[4], lineNo });
   // Deduped: a line that names the variable and its secret mentions it twice,
   // which is one fact, not two.
-  else unrecognised.push({ names: [...new Set(text.match(/PUBLIC_[A-Z0-9_]+/g) ?? [])], lineNo });
+  else
+    unrecognised.push({
+      names: [...new Set(text.match(/PUBLIC_[A-Z0-9_]+/g) ?? [])],
+      lineNo,
+    });
 }
 
 if (!written.length && !unrecognised.length) {
@@ -218,12 +227,16 @@ for (const { name } of written) {
 
 for (const name of expected) {
   if (!seen.has(name) && !unreadable.has(name)) {
-    errors.push(`${name} is in scripts/env-required.mjs but the step never writes it`);
+    errors.push(
+      `${name} is in scripts/env-required.mjs but the step never writes it`,
+    );
   }
 }
 for (const name of seen) {
   if (!expected.includes(name)) {
-    errors.push(`${name} is written by the step but is not in scripts/env-required.mjs`);
+    errors.push(
+      `${name} is written by the step but is not in scripts/env-required.mjs`,
+    );
   }
 }
 // Two echoes of one name is one variable wearing two values, and the one a
@@ -273,13 +286,23 @@ if (writers.length) {
 }
 
 if (errors.length) {
-  console.error(`✗ deploy env (${errors.length} problem${errors.length > 1 ? "s" : ""})`);
+  console.error(
+    `✗ deploy env (${errors.length} problem${errors.length > 1 ? "s" : ""})`,
+  );
   for (const e of errors) console.error(`  ${e}`);
   console.error(`\n  The "${STEP}" step in ${FILE} is the only thing that`);
-  console.error(`  puts a value into the deploy's .env. Adding a variable is a four-place`);
-  console.error(`  change: scripts/env-required.mjs, .env.example, that step, and the`);
-  console.error(`  GitHub Secret itself — which is the one place nothing here can check.`);
+  console.error(
+    `  puts a value into the deploy's .env. Adding a variable is a four-place`,
+  );
+  console.error(
+    `  change: scripts/env-required.mjs, .env.example, that step, and the`,
+  );
+  console.error(
+    `  GitHub Secret itself — which is the one place nothing here can check.`,
+  );
   process.exit(1);
 }
 
-console.log(`✓ deploy env (${written.length} variables written by "${STEP}", truncate then append)`);
+console.log(
+  `✓ deploy env (${written.length} variables written by "${STEP}", truncate then append)`,
+);

@@ -234,7 +234,9 @@ const channelLuminance = (c) => {
 };
 
 const relativeLuminance = ([r, g, b]) =>
-  0.2126 * channelLuminance(r) + 0.7152 * channelLuminance(g) + 0.0722 * channelLuminance(b);
+  0.2126 * channelLuminance(r) +
+  0.7152 * channelLuminance(g) +
+  0.0722 * channelLuminance(b);
 
 const contrast = (fg, bg) => {
   const a = relativeLuminance(fg);
@@ -314,7 +316,9 @@ export function classValue(tag) {
 export function yellowNames(source) {
   const front = source.slice(0, templateStart(source));
   const names = new Set();
-  for (const m of front.matchAll(/\b(?:const|let|var)[ \t]+([A-Za-z_$][\w$]*)[ \t]*=([^\n;]*)/g)) {
+  for (const m of front.matchAll(
+    /\b(?:const|let|var)[ \t]+([A-Za-z_$][\w$]*)[ \t]*=([^\n;]*)/g,
+  )) {
     if (PAINTS_YELLOW.test(m[2])) names.add(m[1]);
   }
   return names;
@@ -380,7 +384,9 @@ export function scanGrounds(source) {
     // a script's span: rule 3 may have to ask for a declared ground inside it.
     if (RAW_ELEMENT.test(tag) && !SELF_CLOSING.test(tag)) {
       const name = tag.match(/^<[ \t]*([a-z]+)/i)[1];
-      const close = source.toLowerCase().indexOf(`</${name.toLowerCase()}`, end);
+      const close = source
+        .toLowerCase()
+        .indexOf(`</${name.toLowerCase()}`, end);
       const bodyEnd = close === -1 ? source.length : close;
       if (name.toLowerCase() === "script") scripts.push([end, bodyEnd]);
       i = bodyEnd;
@@ -416,7 +422,11 @@ export function scanGrounds(source) {
   // An element left open at end of file still paints its ground over everything
   // after it — fail toward covering more, never less.
   for (const region of open) {
-    regions.push({ start: region.start, end: source.length, ground: region.ground });
+    regions.push({
+      start: region.start,
+      end: source.length,
+      ground: region.ground,
+    });
   }
 
   return { regions, scripts, paintsYellow };
@@ -438,7 +448,12 @@ const spanAt = (spans, at) => spans.find(([s, e]) => at >= s && at < e);
  *  the `brand` seam reaches rule 3(b) — #76's review found the old version
  *  closing over the module constant, which made the declared-ground branch
  *  unfallible under the very seam added to make rules fallible. */
-const GROUND_KEY = { paper: "paper", ink: "ink", yellow: "cabYellow", white: null };
+const GROUND_KEY = {
+  paper: "paper",
+  ink: "ink",
+  yellow: "cabYellow",
+  white: null,
+};
 
 /** The hex for a named ground, or undefined if this gate does not know it.
  *  Resolved against the `brand` ARGUMENT, never the module constant — #76's
@@ -499,7 +514,10 @@ export function commentRegions(text) {
     while (i < line.length) {
       if (inBlock) {
         const close = line.indexOf("*/", i);
-        out.push([offset + i, offset + (close === -1 ? line.length : close + 2)]);
+        out.push([
+          offset + i,
+          offset + (close === -1 ? line.length : close + 2),
+        ]);
         if (close === -1) {
           break;
         }
@@ -582,11 +600,15 @@ export const scan = (root) => {
       ? scanGrounds(raw)
       : { regions: [], scripts: [], paintsYellow: false };
     const index = lineIndex(raw);
-    const declared = paintsYellow ? scripts.flatMap((s) => groundPragmasIn(raw, s)) : [];
-    for (const p of declared) pragmas.push({ ...p, file, line: index.at(p.at), used: false });
+    const declared = paintsYellow
+      ? scripts.flatMap((s) => groundPragmasIn(raw, s))
+      : [];
+    for (const p of declared)
+      pragmas.push({ ...p, file, line: index.at(p.at), used: false });
 
     if (ASTRO.test(file)) {
-      for (const b of findBoundaries(raw)) boundaries.push({ ...b, file, line: index.at(b.at) });
+      for (const b of findBoundaries(raw))
+        boundaries.push({ ...b, file, line: index.at(b.at) });
     }
 
     const lines = raw.split(/\r?\n/);
@@ -597,7 +619,12 @@ export const scan = (root) => {
         // Inside a <script> of a file that paints yellow somewhere, so the
         // ground cannot be derived from nesting and must be declared.
         const script = paintsYellow ? spanAt(scripts, at) : undefined;
-        const governing = script ? declaredGround(pragmas.filter((p) => p.file === file), at) : null;
+        const governing = script
+          ? declaredGround(
+              pragmas.filter((p) => p.file === file),
+              at,
+            )
+          : null;
         if (governing) governing.used = true;
         usages.push({
           file,
@@ -658,7 +685,9 @@ const tagNameOf = (tag) => tag.match(/^<[ \t]*([a-z]+)/i)[1].toLowerCase();
 export function boundaryConsts(source) {
   const front = source.slice(0, templateStart(source));
   const out = new Map();
-  for (const m of front.matchAll(/\b(?:const|let|var)[ \t]+([A-Za-z_$][\w$]*)[ \t]*=([^;]*);/g)) {
+  for (const m of front.matchAll(
+    /\b(?:const|let|var)[ \t]+([A-Za-z_$][\w$]*)[ \t]*=([^;]*);/g,
+  )) {
     const at = m.index + m[0].length - 1 - m[2].length;
     const found = [...m[2].matchAll(BORDER_RE)].map((b) => ({
       colour: b[1].toLowerCase(),
@@ -699,7 +728,11 @@ export function findBoundaries(source) {
       continue;
     }
 
-    if (!ELEMENT_TAG.test(tag) || CLOSING_TAG.test(tag) || !INTERACTIVE.test(tag)) {
+    if (
+      !ELEMENT_TAG.test(tag) ||
+      CLOSING_TAG.test(tag) ||
+      !INTERACTIVE.test(tag)
+    ) {
       i = end;
       continue;
     }
@@ -737,7 +770,9 @@ export function findBoundaries(source) {
 const crossCheckBrand = (errors, notes) => {
   const tokens = "node_modules/@yeapptech/yeride-brand/tokens.json";
   if (!existsSync(tokens)) {
-    notes.push(`not read: ${tokens} (not installed) — pinned brand colours were not drift-checked`);
+    notes.push(
+      `not read: ${tokens} (not installed) — pinned brand colours were not drift-checked`,
+    );
     return;
   }
   let parsed;
@@ -786,7 +821,11 @@ const crossCheckBrand = (errors, notes) => {
 // about borders and eyebrows, naming nothing that was actually wrong. #76's
 // review caught it. Production passes neither argument.
 // ---------------------------------------------------------------------------
-export const check = (root = SRC, brand = BRAND, { brandCheck = true } = {}) => {
+export const check = (
+  root = SRC,
+  brand = BRAND,
+  { brandCheck = true } = {},
+) => {
   const errors = [];
   const notes = [];
 
@@ -874,7 +913,9 @@ export const check = (root = SRC, brand = BRAND, { brandCheck = true } = {}) => 
   // its classes move reads as reviewed coverage forever.
   for (const p of pragmas) {
     if (!p.used) {
-      errors.push(`${p.file}:${p.line} — \`contrast-ground: ${p.ground}\` governs nothing any more — delete it`);
+      errors.push(
+        `${p.file}:${p.line} — \`contrast-ground: ${p.ground}\` governs nothing any more — delete it`,
+      );
     }
   }
 
@@ -919,7 +960,8 @@ export const check = (root = SRC, brand = BRAND, { brandCheck = true } = {}) => 
 };
 
 // ---------------------------------------------------------------------------
-const isMain = process.argv[1] && process.argv[1].endsWith("check-contrast.mjs");
+const isMain =
+  process.argv[1] && process.argv[1].endsWith("check-contrast.mjs");
 if (isMain) {
   // Fail closed, like check-env-example.mjs: a missing src/ is not a pass.
   if (!existsSync(SRC)) {
@@ -931,24 +973,50 @@ if (isMain) {
   for (const note of notes) console.log(`  ${note}`);
 
   if (errors.length) {
-    console.error(`✗ contrast — ${errors.length} problem${errors.length === 1 ? "" : "s"}`);
+    console.error(
+      `✗ contrast — ${errors.length} problem${errors.length === 1 ? "" : "s"}`,
+    );
     for (const e of errors) console.error(`  ${e}`);
     console.error("");
     console.error("  The scale (wayfinder #76):");
-    console.error("    text-ink / text-paper      14.89:1  primary — the claim itself");
-    console.error("    text-ink/75  on paper       6.71:1  secondary — prose, links, disclosures");
-    console.error("    text-ink/65  on paper       4.88:1  tertiary — captions, eyebrow labels, meta");
-    console.error("    text-paper/75 on ink        8.93:1  secondary, on the dark pages");
-    console.error("    text-paper/65 on ink        7.08:1  tertiary, on the dark pages");
-    console.error("  On CAB YELLOW there is no tertiary step: /65 is 3.84:1, /75 is 4.93:1.");
+    console.error(
+      "    text-ink / text-paper      14.89:1  primary — the claim itself",
+    );
+    console.error(
+      "    text-ink/75  on paper       6.71:1  secondary — prose, links, disclosures",
+    );
+    console.error(
+      "    text-ink/65  on paper       4.88:1  tertiary — captions, eyebrow labels, meta",
+    );
+    console.error(
+      "    text-paper/75 on ink        8.93:1  secondary, on the dark pages",
+    );
+    console.error(
+      "    text-paper/65 on ink        7.08:1  tertiary, on the dark pages",
+    );
+    console.error(
+      "  On CAB YELLOW there is no tertiary step: /65 is 3.84:1, /75 is 4.93:1.",
+    );
     console.error("");
-    console.error("  The non-text scale, for the boundary of a UI component (wayfinder #115):");
-    console.error("    border-ink/60    4.24:1 white   4.16:1 paper   3.42:1 Cab Yellow");
+    console.error(
+      "  The non-text scale, for the boundary of a UI component (wayfinder #115):",
+    );
+    console.error(
+      "    border-ink/60    4.24:1 white   4.16:1 paper   3.42:1 Cab Yellow",
+    );
     console.error("    border-paper/40  3.58:1 on ink");
-    console.error("  One step per colour, because the header toggle's ground is a runtime prop.");
-    console.error("  This governs input/select/textarea/button/a only — a border-t or a card");
-    console.error("  outline is decoration, which SC 1.4.11 exempts, and is not asked to move.");
-    console.error("  A new step is a design decision. Change ALLOWED / ALLOWED_BORDER in");
+    console.error(
+      "  One step per colour, because the header toggle's ground is a runtime prop.",
+    );
+    console.error(
+      "  This governs input/select/textarea/button/a only — a border-t or a card",
+    );
+    console.error(
+      "  outline is decoration, which SC 1.4.11 exempts, and is not asked to move.",
+    );
+    console.error(
+      "  A new step is a design decision. Change ALLOWED / ALLOWED_BORDER in",
+    );
     console.error("  scripts/check-contrast.mjs on purpose.");
     process.exit(1);
   }

@@ -8,13 +8,13 @@ The site talks to **two unrelated services**. Don't conflate them — they are d
 repositories, different hosts, different failure modes, and a change to one says
 nothing about the other.
 
-| | Pre-registration | Fares and fees |
-|---|---|---|
-| Repo | [yeride-admin-api](https://github.com/yeapptech/yeride-admin-api) | [yeride-functions](https://github.com/yeapptech/yeride-functions) |
-| Called from | `src/components/PreRegistrationForm.astro` | `src/lib/fareEstimate.ts`, `src/lib/feeSchedule.ts` |
-| Shape | plain `fetch` POST to `${PUBLIC_API_URL}v1/auth/register` | Firebase callable `estimateFares` (region `us-east1`); HTTP `getFeeSchedule` |
-| Pages | `/drivers`, `/riders` | `/fare-estimate`, `/fees` |
-| What it does | writes a `whitelist` row — **it does not create an account** | quotes a fare; publishes the rate card the meter itself uses |
+|              | Pre-registration                                                  | Fares and fees                                                               |
+| ------------ | ----------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Repo         | [yeride-admin-api](https://github.com/yeapptech/yeride-admin-api) | [yeride-functions](https://github.com/yeapptech/yeride-functions)            |
+| Called from  | `src/components/PreRegistrationForm.astro`                        | `src/lib/fareEstimate.ts`, `src/lib/feeSchedule.ts`                          |
+| Shape        | plain `fetch` POST to `${PUBLIC_API_URL}v1/auth/register`         | Firebase callable `estimateFares` (region `us-east1`); HTTP `getFeeSchedule` |
+| Pages        | `/drivers`, `/riders`                                             | `/fare-estimate`, `/fees`                                                    |
+| What it does | writes a `whitelist` row — **it does not create an account**      | quotes a fare; publishes the rate card the meter itself uses                 |
 
 Firebase **Auth and Firestore are not used** — only `firebase/functions`.
 
@@ -76,11 +76,13 @@ Registers a new user for the YeRide whitelist.
 #### Request
 
 **Headers:**
+
 ```
 Content-Type: application/json
 ```
 
 **Body:**
+
 ```json
 {
   "data": {
@@ -95,17 +97,18 @@ Content-Type: application/json
 
 **Field Descriptions:**
 
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `firstName` | string | Yes | User's first name |
-| `lastName` | string | Yes | User's last name |
-| `email` | string | Yes | Valid email address |
-| `phoneNumber` | string | Yes | E.164. Formatting characters (spaces, `()`, `.`, dashes, NBSP) are stripped from every value first; a bare ten digits is then read as NANP and sent as `+1…`, and a `+`-prefixed number keeps its own country code |
-| `role` | string | Yes | Either `rider` or `driver` |
+| Field         | Type   | Required | Description                                                                                                                                                                                                        |
+| ------------- | ------ | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `firstName`   | string | Yes      | User's first name                                                                                                                                                                                                  |
+| `lastName`    | string | Yes      | User's last name                                                                                                                                                                                                   |
+| `email`       | string | Yes      | Valid email address                                                                                                                                                                                                |
+| `phoneNumber` | string | Yes      | E.164. Formatting characters (spaces, `()`, `.`, dashes, NBSP) are stripped from every value first; a bare ten digits is then read as NANP and sent as `+1…`, and a `+`-prefixed number keeps its own country code |
+| `role`        | string | Yes      | Either `rider` or `driver`                                                                                                                                                                                         |
 
 #### Response
 
 **Success (200):**
+
 ```json
 {
   "success": true,
@@ -114,6 +117,7 @@ Content-Type: application/json
 ```
 
 **Error (4xx/5xx):**
+
 ```json
 {
   "success": false,
@@ -144,8 +148,8 @@ either sample, which is why they drifted. Read the component.
 Two behaviours are worth knowing before you touch it, because both are decisions:
 
 - **`PUBLIC_API_URL` is inlined at build time.** An empty one does not fail at
-  runtime — Rollup folds away the branch that tested it and the submit path is *gone
-  from the bundle*. `scripts/check-env.mjs` fails the build rather than let that ship
+  runtime — Rollup folds away the branch that tested it and the submit path is _gone
+  from the bundle_. `scripts/check-env.mjs` fails the build rather than let that ship
   (#59).
 - **A duplicate phone number gets its own error line**, distinct from the generic
   failure, because the endpoint reports it as its own code.
@@ -175,13 +179,13 @@ For testing without a backend:
 // Mock successful response
 const mockResponse = {
   success: true,
-  message: 'Registration successful'
+  message: "Registration successful",
 };
 
 // Mock error response
 const mockError = {
   success: false,
-  error: 'Email already registered'
+  error: "Email already registered",
 };
 ```
 

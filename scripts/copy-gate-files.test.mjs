@@ -22,8 +22,12 @@ import { fileURLToPath } from "node:url";
 import { BINARY, SCAN_EXT } from "./copy-gate-files.mjs";
 import { reported, runGate } from "./copy-gate-fixture.mjs";
 
-const SOURCE_GATE = fileURLToPath(new URL("./check-copy-gate.mjs", import.meta.url));
-const DIST_GATE = fileURLToPath(new URL("./check-dist-copy-gate.mjs", import.meta.url));
+const SOURCE_GATE = fileURLToPath(
+  new URL("./check-copy-gate.mjs", import.meta.url),
+);
+const DIST_GATE = fileURLToPath(
+  new URL("./check-dist-copy-gate.mjs", import.meta.url),
+);
 
 let failures = 0;
 let checks = 0;
@@ -58,12 +62,22 @@ const MSG = "no surprises";
 
 // ------------------------------------------------- 1. baselines: empty is green
 {
-  const { code, out } = src({ "src/pages/index.astro": "<p>Rates are metered.</p>" });
-  say(code === 0, "fixture baseline — an innocent source tree must pass", out.trim());
+  const { code, out } = src({
+    "src/pages/index.astro": "<p>Rates are metered.</p>",
+  });
+  say(
+    code === 0,
+    "fixture baseline — an innocent source tree must pass",
+    out.trim(),
+  );
 }
 {
   const { out } = dist({ "dist/index.html": "<p>Rates are metered.</p>" });
-  say(!out.includes(MSG), "fixture baseline — an innocent dist tree must report no claim", out.trim());
+  say(
+    !out.includes(MSG),
+    "fixture baseline — an innocent dist tree must report no claim",
+    out.trim(),
+  );
 }
 
 // ------------------------------------------- 2. must fire: served bytes, split
@@ -76,7 +90,11 @@ for (const [name, file] of [
   ["public/*.webmanifest", "public/site.webmanifest"],
 ]) {
   const { code, out } = src({ [file]: `{"lead": ${JSON.stringify(SPLIT)}}` });
-  say(code === 1 && out.includes(MSG), `the SOURCE gate must fail — tag-split claim in ${name}`, out.trim());
+  say(
+    code === 1 && out.includes(MSG),
+    `the SOURCE gate must fail — tag-split claim in ${name}`,
+    out.trim(),
+  );
 }
 
 // #81's first case, and the one that matters: /fees renders its charge rows
@@ -98,7 +116,11 @@ for (const [name, file] of [
   [".css", "dist/site.css"],
 ]) {
   const { out } = dist({ [file]: `/* ${SPLIT} */` });
-  say(reported(out, file, MSG), `the DIST gate must report — tag-split claim in ${name}`, out.trim());
+  say(
+    reported(out, file, MSG),
+    `the DIST gate must report — tag-split claim in ${name}`,
+    out.trim(),
+  );
 }
 
 // ------------------------------------------------- 3. must fire: contiguous
@@ -106,11 +128,19 @@ for (const [name, file] of [
 // change that broke them would otherwise look like a change that merely narrowed
 // the tag views.
 {
-  const { code, out } = src({ "src/i18n/copy.ts": `export const lead = ${JSON.stringify(WHOLE)};` });
-  say(code === 1 && out.includes(MSG), "the SOURCE gate must fail — contiguous claim in a .ts", out.trim());
+  const { code, out } = src({
+    "src/i18n/copy.ts": `export const lead = ${JSON.stringify(WHOLE)};`,
+  });
+  say(
+    code === 1 && out.includes(MSG),
+    "the SOURCE gate must fail — contiguous claim in a .ts",
+    out.trim(),
+  );
 }
 {
-  const { out } = dist({ "dist/_astro/Chunk.abcd1234.js": `el.textContent=${JSON.stringify(WHOLE)};` });
+  const { out } = dist({
+    "dist/_astro/Chunk.abcd1234.js": `el.textContent=${JSON.stringify(WHOLE)};`,
+  });
   say(
     reported(out, "_astro/Chunk.js", MSG),
     "the DIST gate must report — contiguous claim in a .js",
@@ -153,7 +183,11 @@ for (const [name, body] of [
 // is what makes the line above an exclusion of .ts rather than a hole.
 {
   const { code, out } = src({ "src/pages/index.astro": `<p>${SPLIT}</p>` });
-  say(code === 1 && out.includes(MSG), "the SOURCE gate must fail — tag-split claim in .astro", out.trim());
+  say(
+    code === 1 && out.includes(MSG),
+    "the SOURCE gate must fail — tag-split claim in .astro",
+    out.trim(),
+  );
 }
 
 // ------------------------------------------ 5. the two tables cannot diverge

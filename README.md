@@ -36,12 +36,12 @@ The site will be available at [http://localhost:4321](http://localhost:4321).
 
 ## Scripts
 
-| Command | Description |
-|---------|-------------|
-| `npm run dev` | Start development server |
-| `npm run checks` | The gates a pull request must pass — no dependencies, no secrets |
-| `npm run build` | The whole gate chain, then `astro build` |
-| `npm run preview` | Preview production build |
+| Command           | Description                                                      |
+| ----------------- | ---------------------------------------------------------------- |
+| `npm run dev`     | Start development server                                         |
+| `npm run checks`  | The gates a pull request must pass — no dependencies, no secrets |
+| `npm run build`   | The whole gate chain, then `astro build`                         |
+| `npm run preview` | Preview production build                                         |
 
 The full list is in [Getting Started](docs/getting-started.md#available-scripts).
 `npm run build` is the only automated verification gate in this repo, and it is a

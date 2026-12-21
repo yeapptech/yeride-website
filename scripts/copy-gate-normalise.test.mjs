@@ -26,13 +26,16 @@ import { reported, reportedAny, runGate } from "./copy-gate-fixture.mjs";
 import { matchesIn, viewsOf } from "./copy-gate-normalise.mjs";
 import { PATTERNS } from "./copy-gate-patterns.mjs";
 
-const DIST_GATE = fileURLToPath(new URL("./check-dist-copy-gate.mjs", import.meta.url));
+const DIST_GATE = fileURLToPath(
+  new URL("./check-dist-copy-gate.mjs", import.meta.url),
+);
 
 // The source gate's reading — the non-fabricating views. Deliberately not the
 // dist gate's: a control that passes only under a view documented as able to
 // invent phrases proves nothing about what the source gate sees.
 const fires = (raw) =>
-  matchesIn(viewsOf(raw, { markup: true, includeFabricating: false }), PATTERNS).length > 0;
+  matchesIn(viewsOf(raw, { markup: true, includeFabricating: false }), PATTERNS)
+    .length > 0;
 
 /** A word split at the "|" by one invisible character, named by code point.
  *
@@ -43,7 +46,8 @@ const fires = (raw) =>
  *  byte is lost instead, into a test that passes because it no longer tests
  *  anything. A number survives both, and this file was written twice before that
  *  was true. */
-const split = (text, codePoint) => `<p>${text.replace("|", String.fromCodePoint(codePoint))}</p>`;
+const split = (text, codePoint) =>
+  `<p>${text.replace("|", String.fromCodePoint(codePoint))}</p>`;
 
 // ---------------------------------------------------------------------------
 // MUST FIRE. Each of these renders as a forbidden §5 claim in a browser. Every
@@ -51,7 +55,10 @@ const split = (text, codePoint) => `<p>${text.replace("|", String.fromCodePoint(
 
 const MUST_FIRE = [
   // #68's cases, kept as regressions.
-  ["tag boundary with text either side", "Flat fees, <strong>no</strong> surprises."],
+  [
+    "tag boundary with text either side",
+    "Flat fees, <strong>no</strong> surprises.",
+  ],
   ["nbsp entity", "<p>Everything at&nbsp;cost.</p>"],
   ["phrase wrapped across one newline", "<p>Everything at\ncost.</p>"],
   ["zero-width space, an original member", split("insur|ance", 0x200b)],
@@ -102,8 +109,14 @@ const MUST_FIRE = [
   ["split by an Astro namespaced component", "<p>insur<Foo.Bar />ance</p>"],
   ["split by an XML-namespaced tag", "<p>insur<svg:text />ance</p>"],
   ["split by a hyphenated custom element", "<p>insur<my-el></my-el>ance</p>"],
-  ["split by an attribute-heavy tag", "<p>insur<span class=\"a\" data-x='b' hidden>ance</span></p>"],
-  ["split by a tag whose attribute is on the next line", '<p>insur<span\n  class="x">ance</span></p>'],
+  [
+    "split by an attribute-heavy tag",
+    "<p>insur<span class=\"a\" data-x='b' hidden>ance</span></p>",
+  ],
+  [
+    "split by a tag whose attribute is on the next line",
+    '<p>insur<span\n  class="x">ance</span></p>',
+  ],
   ["split by an HTML comment", "<p>insur<!-- see /fees -->ance</p>"],
   ["split by a CDATA section", "<p>insur<![CDATA[x]]>ance</p>"],
 ];
@@ -114,12 +127,21 @@ const MUST_FIRE = [
 const MUST_NOT_FIRE = [
   // Real copy from this site, quoted in copy-gate-patterns.mjs as the strings the
   // word gaps were measured against.
-  ["shipped EN home meta", "<p>flat published fees, and a rate card anyone can read</p>"],
-  ["canonical EN driver pillar", "<p>Flat, published tech fees — never a percentage of the fare</p>"],
+  [
+    "shipped EN home meta",
+    "<p>flat published fees, and a rate card anyone can read</p>",
+  ],
+  [
+    "canonical EN driver pillar",
+    "<p>Flat, published tech fees — never a percentage of the fare</p>",
+  ],
   ["ES availability line", "<p>Tarifas en la única zona donde operamos.</p>"],
 
   // Fabrications the normaliser's own rules exist to refuse.
-  ["paragraph break is not a word space", "Everything is at\n\ncost of nothing."],
+  [
+    "paragraph break is not a word space",
+    "Everything is at\n\ncost of nothing.",
+  ],
   ["inter-element whitespace", "<td>no</td>\n<td>surprises</td>"],
 
   // #80's own additions must not weld. A reference a browser renders as U+FFFD,
@@ -142,14 +164,23 @@ const MUST_NOT_FIRE = [
   // offers elsewhere is weakest here: an ALLOWED entry is keyed to the matched text
   // and an exact count, and that text is minifier output, so it changes on the next
   // dependency bump and re-fails the deploy.
-  ["minified comparison welding a noun to an adjective", "let e=o.rates,n=i<t.length&&x(1)?a:b,q=c>d,flat=1;"],
-  ["the same weld in a const declaration", "const rates=r<t.n?u:v,z=a>b,flat=2;"],
+  [
+    "minified comparison welding a noun to an adjective",
+    "let e=o.rates,n=i<t.length&&x(1)?a:b,q=c>d,flat=1;",
+  ],
+  [
+    "the same weld in a const declaration",
+    "const rates=r<t.n?u:v,z=a>b,flat=2;",
+  ],
   // "a<!b" is ordinary JavaScript — a comparison against a negation — and this is
   // the control that earns the second of TAG_OPEN's two narrowings. Accepting any
   // "<!x" the way HTML5's bogus-comment rule does welds here; accepting only the
   // three bang forms that occur in real markup does not. Checked against a
   // deliberately widened copy first, where it fabricates "rates,n=id,flat".
-  ["a negation is not a bang form", "let e=o.rates,n=i<!x&&y?a:b,q=c>d,flat=1;"],
+  [
+    "a negation is not a bang form",
+    "let e=o.rates,n=i<!x&&y?a:b,q=c>d,flat=1;",
+  ],
 ];
 
 // ---------------------------------------------------------------------------
@@ -188,7 +219,9 @@ let failures = 0;
 const check = (label, cases, want) => {
   for (const [name, raw] of cases) {
     if (fires(raw) === want) continue;
-    console.log(`FAIL  ${label} — ${want ? "nothing matched" : "false positive"}: ${name}`);
+    console.log(
+      `FAIL  ${label} — ${want ? "nothing matched" : "false positive"}: ${name}`,
+    );
     console.log(`      ${JSON.stringify(raw)}`);
     failures++;
   }
@@ -222,12 +255,16 @@ for (const [name, raw] of [...MUST_FIRE, ...MUST_NOT_FIRE, ...VIEW_TEXT]) {
     spanChecks++;
     if (view.map.length !== view.text.length) {
       console.log(`FAIL  span map — ${name} [${view.name}]`);
-      console.log(`      ${view.map.length} offsets for ${view.text.length} characters`);
+      console.log(
+        `      ${view.map.length} offsets for ${view.text.length} characters`,
+      );
       failures++;
     }
     for (const offset of view.map) {
       if (!Number.isInteger(offset) || offset < 0 || offset >= raw.length) {
-        console.log(`FAIL  span map — ${name} [${view.name}]: offset ${offset} is outside the source`);
+        console.log(
+          `FAIL  span map — ${name} [${view.name}]: offset ${offset} is outside the source`,
+        );
         failures++;
         break;
       }
@@ -245,13 +282,16 @@ let e2eChecks = 0;
 {
   const file = "dist/_astro/Chunk.abcd1234.js";
   const { out } = runGate(DIST_GATE, {
-    [file]: 'x<t.length&&(n.innerHTML="Full insur<b>ance</b> included.");y=a>b;',
+    [file]:
+      'x<t.length&&(n.innerHTML="Full insur<b>ance</b> included.");y=a>b;',
   });
   e2eChecks++;
   // The gate reports the HASH-FREE path, which is what its ALLOWED list is keyed
   // to, so that is what the assertion names.
   if (!reported(out, "_astro/Chunk.js", "insurance")) {
-    console.log("FAIL  dist gate must report a claim swallowed behind a comparison");
+    console.log(
+      "FAIL  dist gate must report a claim swallowed behind a comparison",
+    );
     console.log(`      ${out.trim()}`);
     failures++;
   }
@@ -266,7 +306,9 @@ let e2eChecks = 0;
   // second copy of the gate's output shape, and the day that shape changes the
   // shared reader is what gets fixed, leaving this control passing forever.
   if (reportedAny(out, "_astro/Vendor.js")) {
-    console.log("FAIL  dist gate must report nothing for a minified comparison");
+    console.log(
+      "FAIL  dist gate must report nothing for a minified comparison",
+    );
     console.log(`      ${out.trim()}`);
     failures++;
   }
@@ -275,6 +317,13 @@ let e2eChecks = 0;
 // Every list this file runs, the span-map sweep included — the sibling counts
 // PATHOLOGICAL the same way. A total that omits a check can only shrink when that
 // check is deleted, which is the one moment it needed to be loud.
-const total = MUST_FIRE.length + MUST_NOT_FIRE.length + VIEW_TEXT.length + spanChecks + e2eChecks;
-console.log(`${failures ? "✗" : "✓"} copy-gate normaliser: ${total} controls, ${failures} failure${failures === 1 ? "" : "s"}`);
+const total =
+  MUST_FIRE.length +
+  MUST_NOT_FIRE.length +
+  VIEW_TEXT.length +
+  spanChecks +
+  e2eChecks;
+console.log(
+  `${failures ? "✗" : "✓"} copy-gate normaliser: ${total} controls, ${failures} failure${failures === 1 ? "" : "s"}`,
+);
 process.exit(failures ? 1 : 0);
