@@ -9,8 +9,8 @@ This guide will help you set up the YeRide website for local development.
   the real `src/lib/serviceArea.ts` rather than keep a second copy of the maths, and
   that flag does not exist before 22.6. On an older Node that control — the last of
   the eight, so you get seven green ticks first — dies on the flag itself:
-  `node: bad option: --experimental-strip-types`. CI runs **24**, where type
-  stripping is the default and the flag is accepted anyway.
+  `node: bad option: --experimental-strip-types`. The deploy runs **24** and the
+  `verify` job runs **22** (the estate template's version); both accept the flag.
 - **npm** 9.x or later
 - A code editor (VS Code recommended)
 
@@ -69,18 +69,21 @@ The site will be available at [http://localhost:4321](http://localhost:4321).
 | Command                    | Description                                                                               |
 | -------------------------- | ----------------------------------------------------------------------------------------- |
 | `npm run dev`              | Start development server at `localhost:4321`                                              |
+| `npm run verify`           | The pull-request gate: typecheck, lint, format check, `checks`, `astro build`, dist gate  |
+| `npm run lint`             | ESLint alone                                                                              |
+| `npm run format`           | Format with Prettier (`npm run format:check` only checks)                                 |
 | `npm run checks`           | The gates a pull request must pass — needs neither dependencies nor secrets               |
 | `npm run test:gates`       | The control sets alone (also run first by `npm run checks`)                               |
 | `npm run build`            | `npm run checks`, then the env check, `astro check`, `astro build` and the dist copy gate |
 | `npm run preview`          | Preview production build locally                                                          |
-| `npx astro check`          | Type-check alone                                                                          |
+| `npm run typecheck`        | Type-check alone (`astro check`)                                                          |
 | `npm run check:env`        | The env gate alone (needs a filled-in `.env`)                                             |
 | `npm run check:dist`       | The dist copy gate alone (needs a `dist/`)                                                |
 | `npm run check:fee-labels` | Every published charge/area/tier id has an EN/ES label (needs the network)                |
 
 `npm run build` is a chain of gates, not just a compile: what each one asserts, and
-why it exists, is in [CLAUDE.md](../CLAUDE.md). Run `npm run checks` before opening a
-pull request — it is exactly what CI runs on one.
+why it exists, is in [CLAUDE.md](../CLAUDE.md). Run `npm run verify` before opening a
+pull request — it is exactly what the required `verify` check runs on one.
 
 ## Building for Production
 

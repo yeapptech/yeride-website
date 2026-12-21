@@ -81,6 +81,8 @@ yeride-website/
 │   └── workflows/
 │       ├── checks.yml        # The control sets + gates 1-6, no deps. Every PR
 │                             # AND every push outside main (#104)
+│       ├── verify.yml        # npm run verify, every PR and push to main;
+│                             # byte copy of yeride-kit's template
 │       ├── deploy-all.yml    # Full chain + deploy, on main
 │       └── fee-label-drift.yml     # Daily fee-label check
 │
@@ -271,8 +273,7 @@ specifically breaks without it, is in CLAUDE.md and in the `breaks` strings in
 
 ## Build Process
 
-There is no test runner and no linter. **`npm run build` is the verification
-gate**, and it runs nine things in order — any one of them fails the build:
+There is no test runner. **`npm run build` is the deploy gate**, and it runs nine things in order — any one of them fails the build:
 
 1. **Route parity** (`check-route-parity.mjs`) — every route has its `/es/` twin.
 2. **Copy gate** (`check-copy-gate.mjs`) — gated and never-claimed strings
@@ -326,7 +327,9 @@ gate**, and it runs nine things in order — any one of them fails the build:
    after `astro build`. This is the layer that measures the actual promise.
 
 Items 1–6 are dependency-free and run on every PR (`checks.yml`); 7–9 need
-`npm ci` and run on `main` (`deploy-all.yml`).
+`npm ci` and run on `main` (`deploy-all.yml`). `npm run verify` (`verify.yml`)
+also runs items 1–6, 8 and 9 on every PR, with ESLint and the Prettier check; its
+item 9 reads a build made without the secrets.
 
 A tenth gate, **`check-fee-labels.mjs`**, runs _outside_ the build because it
 needs the network: it asks the live `getFeeSchedule` whether the site can name

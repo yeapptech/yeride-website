@@ -36,17 +36,18 @@ The site will be available at [http://localhost:4321](http://localhost:4321).
 
 ## Scripts
 
-| Command           | Description                                                      |
-| ----------------- | ---------------------------------------------------------------- |
-| `npm run dev`     | Start development server                                         |
-| `npm run checks`  | The gates a pull request must pass — no dependencies, no secrets |
-| `npm run build`   | The whole gate chain, then `astro build`                         |
-| `npm run preview` | Preview production build                                         |
+| Command           | Description                                                                                    |
+| ----------------- | ---------------------------------------------------------------------------------------------- |
+| `npm run dev`     | Start development server                                                                       |
+| `npm run verify`  | The pull-request gate: typecheck, lint, format check, `checks`, a build and the dist copy gate |
+| `npm run checks`  | The gates a pull request must pass — no dependencies, no secrets                               |
+| `npm run build`   | The whole gate chain, then `astro build`                                                       |
+| `npm run preview` | Preview production build                                                                       |
 
 The full list is in [Getting Started](docs/getting-started.md#available-scripts).
-`npm run build` is the only automated verification gate in this repo, and it is a
-chain: what each link asserts, and why, is in [CLAUDE.md](CLAUDE.md). Run
-`npm run checks` before opening a pull request — it is what CI runs.
+`npm run build` is the deploy gate, and it is a chain: what each link asserts, and
+why, is in [CLAUDE.md](CLAUDE.md). Run `npm run verify` before opening a pull
+request — it is what the required `verify` check runs.
 
 ## Project Structure
 

@@ -9,7 +9,7 @@ files. You report findings and stop.
 
 ## Why this agent exists
 
-There is one layout and one page shape, and nothing enforces it: no linter, no
+There is one layout and one page shape, and nothing enforces it: no lint rule, no
 test, and `astro check` only sees types. Structural drift is invisible until it
 renders wrong in production.
 

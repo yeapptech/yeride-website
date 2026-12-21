@@ -208,7 +208,7 @@ its copy in `src/i18n/`. Follow that when adding anything.
 
 ### Before Submitting
 
-- [ ] The gates pass (`npm run checks`) — this is exactly what CI runs on a pull request
+- [ ] `npm run verify` passes — this is exactly what the required `verify` check runs on a pull request
 - [ ] Code builds without errors (`npm run build`, which needs a filled-in `.env`)
 - [ ] TypeScript checks pass (`npx astro check`)
 - [ ] Any new or changed copy is in `src/i18n/` and written into `docs/copy-map.md`
