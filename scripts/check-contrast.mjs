@@ -501,7 +501,6 @@ export function commentRegions(text) {
         const close = line.indexOf("*/", i);
         out.push([offset + i, offset + (close === -1 ? line.length : close + 2)]);
         if (close === -1) {
-          i = line.length;
           break;
         }
         inBlock = false;
@@ -522,7 +521,6 @@ export function commentRegions(text) {
       }
       if (c === "/" && line[i + 1] === "/") {
         out.push([offset + i, offset + line.length]);
-        i = line.length;
         break;
       }
       if (c === "/" && line[i + 1] === "*") {

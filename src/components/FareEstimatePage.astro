@@ -564,6 +564,7 @@ if (!areaName) {
    * `<script>`. Shipping ungated is a known cost, recorded on #121.
    */
   function dressAutocomplete(element: HTMLElement, placeholder: string) {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- the declared PlaceAutocompleteElement type has no placeholder property
     (element as any).placeholder = placeholder;
     element.style.colorScheme = "light";
     element.classList.add("rounded-xl", "border", "border-ink/60");
@@ -586,6 +587,7 @@ if (!areaName) {
     ]);
 
     const { Map } = mapsLib;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- the installed PlacesLibrary type does not list PlaceAutocompleteElement
     const PlaceAutocompleteElement = (placesLib as any)
       .PlaceAutocompleteElement as typeof google.maps.places.PlaceAutocompleteElement;
     const { AdvancedMarkerElement } = markerLib;
@@ -607,11 +609,12 @@ if (!areaName) {
       set: (location: google.maps.LatLng) => void,
     ) {
       const slot = el<HTMLElement>(`[data-autocomplete="${end.slot}"]`)!;
-      const element = new PlaceAutocompleteElement({} as any);
+      const element = new PlaceAutocompleteElement({});
       element.id = `${end.slot}-autocomplete`;
       slot.appendChild(element);
       dressAutocomplete(element, end.placeholder);
 
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- the installed Maps types declare no event type for gmp-select
       element.addEventListener("gmp-select", async (event: any) => {
         try {
           const place = event.placePrediction.toPlace();
@@ -737,6 +740,7 @@ if (!areaName) {
         routeDuration.textContent = leg.duration!.text;
         renderEstimates(estimate.estimates);
         results.hidden = false;
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- errorCopy takes whatever the try block threw
       } catch (err: any) {
         if (ticket === quote) showError(errorCopy(err));
       } finally {
@@ -745,6 +749,7 @@ if (!areaName) {
     });
   }
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- errorCopy reads message off whatever the try block threw
   function errorCopy(err: any): string {
     // DirectionsService rejects with the status in the message.
     if (/ZERO_RESULTS|NOT_FOUND/.test(String(err?.message))) return t.noRouteError;
