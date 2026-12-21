@@ -98,11 +98,12 @@ of a commit on `main` (yeapptech/yeride-mobile#3663). A merge deploys nothing.
 The `gate` job refuses a short SHA, a dispatch from any other ref, a commit
 that `git merge-base --is-ancestor` does not find on `main`, and a commit that
 is not on `main`'s first-parent line, before any step reads a secret. That
-last check matters because PRs land with merge commits: every commit inside a
-merged branch is an ancestor of `main`, but only the merge result was reviewed
+last check matters because PRs can land with merge commits: every commit inside
+a merged branch is an ancestor of `main`, but only the merge result was reviewed
 as a whole, so a branch commit that added and a later one that removed
-something would pass the ancestor check alone. A rebase merge (still enabled on
-this repo) puts each PR commit on the first-parent line, so the check does not
+something would pass the ancestor check alone. A squash commit lands on the
+first-parent line with its whole tree reviewed, so it passes as it should. A
+rebase merge (still enabled on this repo) puts each PR commit on the first-parent line, so the check does not
 cover that path. `build` then checks out that exact commit and asserts both
 checks again.
 The `github-pages` environment admits branch `main` only, so a dispatch from a
