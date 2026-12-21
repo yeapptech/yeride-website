@@ -1092,9 +1092,9 @@ permitting _"does not currently maintain an automobile insurance policy of its o
 excuse those bytes **wherever they appear**, and every clause the fifth bound was added to stop
 could then be built on that opening. The permitted-phrase mechanism excuses a sentence that is
 safe in any context; these sentences are safe only in this one. So the fragility is real, is
-accepted, and is bounded by the counts rather than by the wording — **a § 7 edit fails on
-`main` after the merge, not on the pull request**, because the dist gate needs `npm ci` and does
-not run in `checks.yml`. Retire the whole arrangement with #48, which must rewrite § 7 anyway.
+accepted, and is bounded by the counts rather than by the wording — **a § 7 edit fails the pull
+request's `verify` check**, which since yeapptech/yeride-mobile#3659 runs the dist gate over a
+build made without the secrets; before that it failed only on `main` after the merge. Retire the whole arrangement with #48, which must rewrite § 7 anyway.
 
 Stripe's fee **can** still be described honestly — the driver pays it directly from their own
 connected account — but never with a YeRide-published amount, since YeRide does not set it.
