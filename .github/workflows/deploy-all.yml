@@ -1,7 +1,9 @@
 name: Deploy Website
 
 # Deploys only when the owner dispatches it from main, naming a commit on main
-# (yeapptech/yeride-mobile#3663). A merge deploys nothing. The gate job reads
+# (yeapptech/yeride-mobile#3663). A merge deploys nothing. The commit must be
+# on main's first-parent line: a commit that came in inside a merged PR branch
+# is an ancestor, but no review saw its tree on its own. The gate job reads
 # no secret and holds no deploy permission; build re-asserts the same commit
 # after its own checkout, before the first step that reads a secret. The
 # github-pages environment admits branch main only, which stops a dispatch
@@ -56,6 +58,10 @@ jobs:
             echo "::error::$SHA is not on main; refusing to deploy it"
             exit 1
           fi
+          if ! git rev-list --first-parent refs/remotes/origin/main | grep -xF "$SHA" >/dev/null; then
+            echo "::error::$SHA came into main inside a merged branch, not as a main commit; refusing to deploy it"
+            exit 1
+          fi
           echo "$SHA is on main ($(git rev-parse refs/remotes/origin/main))"
 
   build:
@@ -79,6 +85,10 @@ jobs:
           fi
           if ! git merge-base --is-ancestor "$SHA" refs/remotes/origin/main; then
             echo "::error::$SHA is not on main; refusing to deploy it"
+            exit 1
+          fi
+          if ! git rev-list --first-parent refs/remotes/origin/main | grep -xF "$SHA" >/dev/null; then
+            echo "::error::$SHA came into main inside a merged branch, not as a main commit; refusing to deploy it"
             exit 1
           fi
 
