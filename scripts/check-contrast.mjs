@@ -49,7 +49,8 @@
 // limitation this file documented was not enough to stop the very commit that
 // documented it walking into it.
 //
-// WHY IT IS DEPENDENCY-FREE. `checks.yml` installs nothing (#41), so this reads
+// WHY IT IS DEPENDENCY-FREE. `npm run checks` runs with nothing installed (#41;
+// checks.yml ran it that way until yeapptech/yeride-mobile#3659), so this reads
 // files and does arithmetic and imports nothing outside this repo. The brand
 // colours are pinned as literals below AND cross-checked against the brand
 // package when it happens to be installed — see `crossCheckBrand`. That gets the
@@ -764,7 +765,7 @@ export function findBoundaries(source) {
 
 // ---------------------------------------------------------------------------
 // Rule 2's drift check: the pinned colours against the brand package, when the
-// brand package is there. Absent (a dependency-free CI run), this prints what
+// brand package is there. Absent (a run with nothing installed), this prints what
 // it skipped — "could not check" must never read as "checked, fine".
 // ---------------------------------------------------------------------------
 const crossCheckBrand = (errors, notes) => {
