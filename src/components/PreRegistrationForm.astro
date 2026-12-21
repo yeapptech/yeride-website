@@ -177,7 +177,7 @@ const inputClass =
      *  the +1 the old form used to force, so a phone autofilled as
      *  "(305) 555-0100" still normalises instead of landing on a red error. */
     const e164 = (raw: string) => {
-      const stripped = raw.trim().replace(/[\s ().\-‐-―]/g, "");
+      const stripped = raw.trim().replace(/[\s\u00A0().\-\u2010-\u2015]/g, "");
       return /^\d{10}$/.test(stripped) ? `+1${stripped}` : stripped;
     };
 

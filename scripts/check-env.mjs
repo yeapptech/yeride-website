@@ -73,16 +73,23 @@ try {
   // Resolving is not the same as getting a usable export: a Vite that no longer
   // ships loadEnv would sail through the destructure and die later as a bare
   // "loadEnv is not a function", losing the explanation below.
-  if (typeof loadEnv !== "function") throw new Error("vite exports no loadEnv()");
+  if (typeof loadEnv !== "function")
+    throw new Error("vite exports no loadEnv()");
 } catch (err) {
   // Fail closed, and name the cause: without Vite this cannot answer the
   // question at all, and "could not check" must never read as "checked, fine".
   // `err` is whatever was thrown — not necessarily an Error — so it is coerced
   // rather than dereferenced, or the catch itself would throw.
   console.error(`✗ env — could not load Vite, so nothing was checked`);
-  console.error(`  This reads the environment through Astro's own Vite (see the header).`);
-  console.error(`  Run \`npm ci\` first; if that is done, the install layout is not one`);
-  console.error(`  that hoists Vite to the project root, which this script requires.`);
+  console.error(
+    `  This reads the environment through Astro's own Vite (see the header).`,
+  );
+  console.error(
+    `  Run \`npm ci\` first; if that is done, the install layout is not one`,
+  );
+  console.error(
+    `  that hoists Vite to the project root, which this script requires.`,
+  );
   console.error(`  ${err?.message ?? err}`);
   process.exit(1);
 }
@@ -146,17 +153,27 @@ for (const { name, breaks, shape } of REQUIRED) {
 if (errors.length) {
   console.error(`✗ env (${errors.length} of ${REQUIRED.length} unusable)`);
   for (const e of errors) console.error(`  ${e}`);
-  console.error(`\n  Locally these come from .env — copy .env.example for the full list.`);
-  console.error(`  On deploy they come from GitHub Secrets, written to .env by`);
+  console.error(
+    `\n  Locally these come from .env — copy .env.example for the full list.`,
+  );
+  console.error(
+    `  On deploy they come from GitHub Secrets, written to .env by`,
+  );
   console.error(`  deploy-all.yml's "Create env file" step.`);
   if (anyEmpty) {
-    console.error(`  A secret that has been renamed or never created interpolates to an empty`);
-    console.error(`  string, which is what "missing or empty" above means on a deploy.`);
+    console.error(
+      `  A secret that has been renamed or never created interpolates to an empty`,
+    );
+    console.error(
+      `  string, which is what "missing or empty" above means on a deploy.`,
+    );
     // Since #90 the workflow line is asserted on every pull request, so on a
     // deploy this can no longer be the missing-line case. Saying so is the
     // whole payoff of that gate: before it, "missing secret" here was a guess.
     console.error(`  The step's line itself is checked on every pull request`);
-    console.error(`  (scripts/check-deploy-env.mjs), so on a deploy this is the secret.`);
+    console.error(
+      `  (scripts/check-deploy-env.mjs), so on a deploy this is the secret.`,
+    );
   }
   process.exit(1);
 }

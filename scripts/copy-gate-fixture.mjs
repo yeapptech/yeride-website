@@ -33,7 +33,10 @@ export function runGate(gate, files) {
       mkdirSync(dirname(path), { recursive: true });
       writeFileSync(path, body);
     }
-    const r = spawnSync(process.execPath, [gate], { cwd: dir, encoding: "utf8" });
+    const r = spawnSync(process.execPath, [gate], {
+      cwd: dir,
+      encoding: "utf8",
+    });
     return { code: r.status, out: `${r.stdout ?? ""}${r.stderr ?? ""}` };
   } finally {
     rmSync(dir, { recursive: true, force: true });

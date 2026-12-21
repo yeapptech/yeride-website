@@ -42,8 +42,10 @@ const within = (n) => `(?:${GAP}${WORD}){0,${n}}${GAP}`;
 // assumed — the EN denial reads "rates for the service area, and they are not
 // agreed in advance", which collides at sentence scope and clears the word gap
 // by only three words. Too thin for the one sentence the rule exists to protect.
-const ES_F = "fija(?:da)?s?|planas?|cerradas?|garantizadas?|acordadas?|pactadas?|preestablecidas?|predeterminadas?";
-const ES_M = "fij(?:o|ado)s?|planos?|cerrados?|garantizados?|acordados?|pactados?|preestablecidos?|predeterminados?";
+const ES_F =
+  "fija(?:da)?s?|planas?|cerradas?|garantizadas?|acordadas?|pactadas?|preestablecidas?|predeterminadas?";
+const ES_M =
+  "fij(?:o|ado)s?|planos?|cerrados?|garantizados?|acordados?|pactados?|preestablecidos?|predeterminados?";
 const EN_ADJ = "flat|fixed|guaranteed";
 const EN_NOUN = "fares?|prices?|pricing|rates?";
 
@@ -55,19 +57,43 @@ export const PATTERNS = [
   // Gated until YeRide actually has insurance coverage (#48). There is no
   // pass-through family today: insurance does not exist and card processing is
   // Stripe billing the driver's own connected account, not YeRide forwarding it.
-  { re: /\bat[- ]cost\b/i, why: "gated on #48: nothing is passed through at cost" },
-  { re: /\bal costo\b/i, why: "gated on #48: nothing is passed through at cost" },
+  {
+    re: /\bat[- ]cost\b/i,
+    why: "gated on #48: nothing is passed through at cost",
+  },
+  {
+    re: /\bal costo\b/i,
+    why: "gated on #48: nothing is passed through at cost",
+  },
   // The separator is required, as §5 writes it. The one-word "passthrough" is
   // only ever an identifier here (ChargeFamily, the family filter), never a claim.
-  { re: /\bpass(es|ed|ing)?[- ]through\b/i, why: "gated on #48: the pass-through family has no members" },
-  { re: /\b(zero|without) markup\b/i, why: "gated on #48: the pass-through family has no members" },
-  { re: /\bsin (recargo|margen)\b/i, why: "gated on #48: the pass-through family has no members" },
+  {
+    re: /\bpass(es|ed|ing)?[- ]through\b/i,
+    why: "gated on #48: the pass-through family has no members",
+  },
+  {
+    re: /\b(zero|without) markup\b/i,
+    why: "gated on #48: the pass-through family has no members",
+  },
+  {
+    re: /\bsin (recargo|margen)\b/i,
+    why: "gated on #48: the pass-through family has no members",
+  },
   // The same claim without any of the words above — §3.4's suspended family-2
   // lead reads "Costs YeRide forwards without touching." / "…traslada sin tocar."
-  { re: /\bforwards?\b[^.]{0,30}\bwithout touching\b/i, why: "gated on #48: pass-through claim without the words" },
-  { re: /\btraslada\b[^.]{0,30}\bsin tocar\b/i, why: "gated on #48: pass-through claim without the words" },
+  {
+    re: /\bforwards?\b[^.]{0,30}\bwithout touching\b/i,
+    why: "gated on #48: pass-through claim without the words",
+  },
+  {
+    re: /\btraslada\b[^.]{0,30}\bsin tocar\b/i,
+    why: "gated on #48: pass-through claim without the words",
+  },
   { re: /\binsurance\b/i, why: "gated on #48: YeRide carries no coverage" },
-  { re: /\b(seguros?|aseguranza|p[óo]liza)\b/i, why: "gated on #48: YeRide carries no coverage" },
+  {
+    re: /\b(seguros?|aseguranza|p[óo]liza)\b/i,
+    why: "gated on #48: YeRide carries no coverage",
+  },
   { re: /\bcoverage\b/i, why: "gated on #48: YeRide carries no coverage" },
   { re: /\bcobertura\b/i, why: "gated on #48: YeRide carries no coverage" },
 
@@ -138,7 +164,10 @@ export const PATTERNS = [
 
   // Never claimed, gate or no gate.
   { re: /\blocked\b/i, why: "never claimed: fares are metered, not locked" },
-  { re: /\bupfront (price|pricing)\b/i, why: "never claimed: fares are metered, not locked" },
+  {
+    re: /\bupfront (price|pricing)\b/i,
+    why: "never claimed: fares are metered, not locked",
+  },
   // Spanish has ONE noun where English has two: "tarifa" is both the metered
   // fare and a charge, so "tarifas fijas" reads as fixed FARES on a metered
   // service, and "tarifa fija" is the taxi trade's own term for a flat,
@@ -159,13 +188,25 @@ export const PATTERNS = [
   // flat-fare claim, but "única" is also the ordinary word for *only*, so at any
   // gap at all it fires on legitimate copy: "Tarifas en la única zona donde
   // operamos." Catching the claim is not worth making that sentence unwritable.
-  { re: /\btarifas?[ \t]+[úu]nicas?\b/i, why: 'never claimed: a fare is metered, never fixed — and a YeRide charge is a "cargo", never a "tarifa"' },
+  {
+    re: /\btarifas?[ \t]+[úu]nicas?\b/i,
+    why: 'never claimed: a fare is metered, never fixed — and a YeRide charge is a "cargo", never a "tarifa"',
+  },
   // The sibling noun, same rule. "precio fijo" was already forbidden but only in
   // the singular and only adjacent, so "Precios fijos" and "El precio es fijo" —
   // the commonest ES wording of this very claim — both ran.
-  { re: new RegExp(`\\bprecios?${within(5)}(${ES_M})\\b`, "i"), why: "never claimed: fares are metered, not locked" },
-  { re: new RegExp(`\\b(${ES_M})${within(5)}precios?\\b`, "i"), why: "never claimed: fares are metered, not locked" },
-  { re: /\bprecios?[ \t]+[úu]nicos?\b/i, why: "never claimed: fares are metered, not locked" },
+  {
+    re: new RegExp(`\\bprecios?${within(5)}(${ES_M})\\b`, "i"),
+    why: "never claimed: fares are metered, not locked",
+  },
+  {
+    re: new RegExp(`\\b(${ES_M})${within(5)}precios?\\b`, "i"),
+    why: "never claimed: fares are metered, not locked",
+  },
+  {
+    re: /\bprecios?[ \t]+[úu]nicos?\b/i,
+    why: "never claimed: fares are metered, not locked",
+  },
   // The EN mirror. English is safe by vocabulary — "fee" and "fare" are
   // separate words and this site keeps them apart — but that safety was assumed
   // rather than enforced, which is this map's recurring failure. "rate" and
@@ -175,10 +216,22 @@ export const PATTERNS = [
   // that asymmetry is the whole reason the gap is measured: at three words it
   // would fail the build on the shipped home meta, "flat published fees, and a
   // rate card anyone can read".
-  { re: new RegExp(`\\b(${EN_ADJ})${within(2)}(${EN_NOUN})\\b`, "i"), why: "never claimed: fares are metered, not locked" },
-  { re: new RegExp(`\\b(${EN_NOUN})${within(5)}(${EN_ADJ})\\b`, "i"), why: "never claimed: fares are metered, not locked" },
-  { re: /\bno surprises\b/i, why: "never claimed: fares are metered, not locked" },
-  { re: /\bsin sorpresas\b/i, why: "never claimed: fares are metered, not locked" },
+  {
+    re: new RegExp(`\\b(${EN_ADJ})${within(2)}(${EN_NOUN})\\b`, "i"),
+    why: "never claimed: fares are metered, not locked",
+  },
+  {
+    re: new RegExp(`\\b(${EN_NOUN})${within(5)}(${EN_ADJ})\\b`, "i"),
+    why: "never claimed: fares are metered, not locked",
+  },
+  {
+    re: /\bno surprises\b/i,
+    why: "never claimed: fares are metered, not locked",
+  },
+  {
+    re: /\bsin sorpresas\b/i,
+    why: "never claimed: fares are metered, not locked",
+  },
   // §5 permits ONE exception, and #82 moved it from a lookahead on the forbidden
   // phrase to a PERMITTED PHRASE of its own. A lookahead is a same-line,
   // same-bytes assertion, and both gates read normalised text only to ACCUSE:
@@ -206,11 +259,29 @@ export const PATTERNS = [
     permits: /\bno surge[ \t]+today\b/i,
     why: 'never claimed: only "no surge today" is permitted (§3.4)',
   },
-  { re: /\bnunca\b[^.]{0,20}\brecargo\b/i, why: 'never claimed: only "no surge today" is permitted (§3.4)' },
+  {
+    re: /\bnunca\b[^.]{0,20}\brecargo\b/i,
+    why: 'never claimed: only "no surge today" is permitted (§3.4)',
+  },
   { re: /\bcheape(st|r)\b/i, why: "never claimed: no price-leadership claim" },
-  { re: /\blowest (fees|fares|price)\b/i, why: "never claimed: no price-leadership claim" },
-  { re: /\bm[áa]s barat[oa]s?\b/i, why: "never claimed: no price-leadership claim" },
-  { re: /\bm[áa]s econ[óo]mico\b/i, why: "never claimed: no price-leadership claim" },
-  { re: /\$[ \t]?\d/, why: "never claimed: no hard-coded money — every figure is fetched live" },
-  { re: /\b\d[\d,.]*[ \t]*(dollars|USD)\b/i, why: "never claimed: no hard-coded money — every figure is fetched live" },
+  {
+    re: /\blowest (fees|fares|price)\b/i,
+    why: "never claimed: no price-leadership claim",
+  },
+  {
+    re: /\bm[áa]s barat[oa]s?\b/i,
+    why: "never claimed: no price-leadership claim",
+  },
+  {
+    re: /\bm[áa]s econ[óo]mico\b/i,
+    why: "never claimed: no price-leadership claim",
+  },
+  {
+    re: /\$[ \t]?\d/,
+    why: "never claimed: no hard-coded money — every figure is fetched live",
+  },
+  {
+    re: /\b\d[\d,.]*[ \t]*(dollars|USD)\b/i,
+    why: "never claimed: no hard-coded money — every figure is fetched live",
+  },
 ];

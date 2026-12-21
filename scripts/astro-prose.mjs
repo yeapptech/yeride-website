@@ -96,8 +96,19 @@ export const CLOSING_TAG = /^<[ \t]*\//;
  *  markup" and put the rest of that expression's JavaScript back on the page —
  *  the same defect the frame model exists to remove, arriving by another door. */
 const VOID = new Set([
-  "area", "base", "br", "col", "embed", "hr", "img", "input",
-  "link", "meta", "source", "track", "wbr",
+  "area",
+  "base",
+  "br",
+  "col",
+  "embed",
+  "hr",
+  "img",
+  "input",
+  "link",
+  "meta",
+  "source",
+  "track",
+  "wbr",
 ]);
 export const isVoid = (tag) =>
   VOID.has((tag.match(/^<[ \t]*([a-z][a-z0-9]*)/i)?.[1] ?? "").toLowerCase());
@@ -162,7 +173,8 @@ export function textNodes(source) {
   // nest independently — `<li>{x ? <b>y</b> : z}</li>` closes <b> inside the
   // expression without closing <li> outside it.
   const frames = [];
-  const inMarkup = () => frames.length === 0 || frames[frames.length - 1].elements > 0;
+  const inMarkup = () =>
+    frames.length === 0 || frames[frames.length - 1].elements > 0;
 
   const flush = () => {
     if (buffer.trim()) nodes.push({ at, text: buffer });
@@ -255,7 +267,11 @@ export function textNodes(source) {
     // prose — 49 findings, every one of them false. A gate that cries wolf on
     // its first run is the failure #68 refused, and this is exactly how it
     // happens.
-    if (!inMarkup() && ch === "/" && (source[i + 1] === "*" || source[i + 1] === "/")) {
+    if (
+      !inMarkup() &&
+      ch === "/" &&
+      (source[i + 1] === "*" || source[i + 1] === "/")
+    ) {
       if (source[i + 1] === "*") {
         const end = source.indexOf("*/", i + 2);
         i = end === -1 ? source.length : end + 2;
@@ -295,5 +311,10 @@ export function textNodes(source) {
  * copy, and a rule that cannot see one cannot see a copyright line.
  */
 export function isProse(text) {
-  return text.trim().split(/\s+/).filter((word) => /\w/.test(word)).length >= 2;
+  return (
+    text
+      .trim()
+      .split(/\s+/)
+      .filter((word) => /\w/.test(word)).length >= 2
+  );
 }

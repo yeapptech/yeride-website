@@ -41,7 +41,11 @@ function check(label, actual, expected) {
 
 // A circle with a 100 km radius on the equator at (0,0), where a degree of
 // longitude is at its longest and the arithmetic is easiest to reason about.
-const EQ = { id: "b-equator", center: { lat: 0, lng: 0 }, radiusMeters: 100_000 };
+const EQ = {
+  id: "b-equator",
+  center: { lat: 0, lng: 0 },
+  radiusMeters: 100_000,
+};
 
 // Production's real South Florida circle, read off `getFeeSchedule` 2026-08-09.
 const SFL = {
@@ -51,15 +55,17 @@ const SFL = {
 };
 
 console.log("serviceArea: the point");
-check("a point at the exact centre is inside", resolveServiceArea(EQ.center, [EQ]), {
-  kind: "inside",
-  areaId: "b-equator",
-});
 check(
-  "no pickup is unknown, never outside",
-  resolveServiceArea(null, [EQ]),
-  { kind: "unknown" },
+  "a point at the exact centre is inside",
+  resolveServiceArea(EQ.center, [EQ]),
+  {
+    kind: "inside",
+    areaId: "b-equator",
+  },
 );
+check("no pickup is unknown, never outside", resolveServiceArea(null, [EQ]), {
+  kind: "unknown",
+});
 check(
   "a NaN coordinate is unknown, never outside",
   resolveServiceArea({ lat: Number.NaN, lng: 0 }, [EQ]),
@@ -112,11 +118,19 @@ for (const [name, p] of Object.entries(inside)) {
   });
 }
 for (const [name, p] of Object.entries(outside)) {
-  check(`${name} is outside`, resolveServiceArea(p, [SFL]), { kind: "outside" });
+  check(`${name} is outside`, resolveServiceArea(p, [SFL]), {
+    kind: "outside",
+  });
 }
 
-console.log("serviceArea: overlap tie-break is document-id order, not wire order");
-const REGION = { id: "a-region", center: { lat: 0, lng: 0 }, radiusMeters: 200_000 };
+console.log(
+  "serviceArea: overlap tie-break is document-id order, not wire order",
+);
+const REGION = {
+  id: "a-region",
+  center: { lat: 0, lng: 0 },
+  radiusMeters: 200_000,
+};
 const CITY = { id: "b-city", center: { lat: 0, lng: 0 }, radiusMeters: 50_000 };
 check(
   "both contain the point — lowest id wins",
@@ -136,11 +150,9 @@ check(
 
 console.log("serviceArea: an unusable circle means UNKNOWN, never OUTSIDE");
 const NO_CIRCLE = { id: "c-nocircle" };
-check(
-  "no areas at all",
-  resolveServiceArea({ lat: 0, lng: 0 }, []),
-  { kind: "unknown" },
-);
+check("no areas at all", resolveServiceArea({ lat: 0, lng: 0 }, []), {
+  kind: "unknown",
+});
 check(
   "a null list (the fetch failed)",
   resolveServiceArea({ lat: 0, lng: 0 }, null),

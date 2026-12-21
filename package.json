@@ -5,6 +5,11 @@
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
+    "verify": "npm run typecheck && npm run lint && npm run format:check && npm run checks && astro build && npm run check:dist",
+    "typecheck": "astro check",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "checks": "npm run test:gates && node scripts/check-route-parity.mjs && node scripts/check-copy-gate.mjs && node scripts/check-env-example.mjs && node scripts/check-deploy-env.mjs && node scripts/check-astro-prose.mjs && node scripts/check-contrast.mjs",
     "test:gates": "node scripts/copy-gate-patterns.test.mjs && node scripts/copy-gate-normalise.test.mjs && node scripts/copy-gate-suspension.test.mjs && node scripts/copy-gate-files.test.mjs && node scripts/copy-gate-pragma.test.mjs && node scripts/astro-prose.test.mjs && node scripts/contrast.test.mjs && node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/service-area.test.mjs",
     "check:fee-labels": "node scripts/check-fee-labels.mjs",
@@ -19,17 +24,28 @@
     "fast-xml-parser": ">=5.3.6",
     "devalue": ">=5.6.3",
     "ajv": ">=8.18.0",
-    "minimatch": ">=9.0.6"
+    "minimatch": ">=9.0.6",
+    "eslint": {
+      "ajv": "^6.14.0"
+    }
   },
   "dependencies": {
     "@astrojs/check": "^0.9.2",
     "@astrojs/tailwind": "^5.1.0",
     "@fontsource-variable/nunito": "^5.3.0",
-    "@yeapptech/yeride-brand": "1.1.0",
     "@googlemaps/js-api-loader": "^2.0.2",
+    "@yeapptech/yeride-brand": "1.1.0",
     "astro": "^5.15.3",
     "firebase": "^11.9.1",
     "tailwindcss": "^3.4.1",
     "typescript": "^5.3.3"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "eslint-plugin-astro": "^3.2.3",
+    "globals": "^17.15.1",
+    "prettier": "^3.10.3",
+    "typescript-eslint": "^8.77.0"
   }
 }

@@ -50,7 +50,8 @@ const say = (ok, label, detail) => {
 };
 
 /** The trimmed text of every non-blank text node, for comparison by value. */
-const nodes = (source) => textNodes(source).map((n) => n.text.trim().replace(/\s+/g, " "));
+const nodes = (source) =>
+  textNodes(source).map((n) => n.text.trim().replace(/\s+/g, " "));
 
 const FENCE = `---\nconst x = 1;\n---\n`;
 
@@ -60,9 +61,21 @@ const FENCE = `---\nconst x = 1;\n---\n`;
 // gate green, which is the whole thing this rule exists to stop.
 const FOUND = [
   ["a bare paragraph", `${FENCE}<p>Ride now today</p>\n`, "Ride now today"],
-  ["text with no frontmatter at all", `<p>Ride now today</p>\n`, "Ride now today"],
-  ["a node broken across source lines", `${FENCE}<p>\n  Ride now\n  today\n</p>\n`, "Ride now today"],
-  ["text between two expressions", `${FENCE}<p>{a} Ride now today {b}</p>\n`, "Ride now today"],
+  [
+    "text with no frontmatter at all",
+    `<p>Ride now today</p>\n`,
+    "Ride now today",
+  ],
+  [
+    "a node broken across source lines",
+    `${FENCE}<p>\n  Ride now\n  today\n</p>\n`,
+    "Ride now today",
+  ],
+  [
+    "text between two expressions",
+    `${FENCE}<p>{a} Ride now today {b}</p>\n`,
+    "Ride now today",
+  ],
   // The shape most of this site's markup is actually built in — LegalDocument,
   // BaseLayout, AboutPage and PreRegistrationForm all render through it. A reader
   // that skipped from "{" to "}" would leave the main surface unscanned while
@@ -124,7 +137,11 @@ const FOUND = [
 ];
 
 for (const [name, source, expected] of FOUND) {
-  say(nodes(source).includes(expected), `must be found as a text node — ${name}`, JSON.stringify(nodes(source)));
+  say(
+    nodes(source).includes(expected),
+    `must be found as a text node — ${name}`,
+    JSON.stringify(nodes(source)),
+  );
 }
 
 // MUST NOT BE a text node. The valuable half: each of these is real syntax from
@@ -134,9 +151,18 @@ const NOT_TEXT = [
   ["frontmatter", `---\nconst lead = "Ride now today";\n---\n<p>{lead}</p>\n`],
   // A <script> is JavaScript and a <style> is CSS. Reading either as template
   // text reports the whole bundled form logic as prose — measured, 49 findings.
-  ["a script body", `${FENCE}<script>\n  const lead = "Ride now today";\n</script>\n`],
-  ["a style body", `${FENCE}<style>\n  .x { content: "Ride now today"; }\n</style>\n`],
-  ["a script with attributes", `${FENCE}<script is:inline defer>\n  var lead = "Ride now today";\n</script>\n`],
+  [
+    "a script body",
+    `${FENCE}<script>\n  const lead = "Ride now today";\n</script>\n`,
+  ],
+  [
+    "a style body",
+    `${FENCE}<style>\n  .x { content: "Ride now today"; }\n</style>\n`,
+  ],
+  [
+    "a script with attributes",
+    `${FENCE}<script is:inline defer>\n  var lead = "Ride now today";\n</script>\n`,
+  ],
   // An HTML comment ships into the built page, but it is not a text node and
   // nobody reads it. tagEnd already knows where one ends.
   ["an HTML comment", `${FENCE}<!-- Ride now today -->\n`],
@@ -146,8 +172,14 @@ const NOT_TEXT = [
   ["an expression comment", `${FENCE}<div>{/* Ride now today */}</div>\n`],
   // A "}" inside a string must not close the expression early and spill the rest
   // of the JavaScript out as a text node.
-  ["a brace inside a string in an expression", `${FENCE}<p>{cond ? "a}" : "Ride now today"}</p>\n`],
-  ["an escaped quote inside a string in an expression", `${FENCE}<p>{cond ? "a\\"} Ride now today" : b}</p>\n`],
+  [
+    "a brace inside a string in an expression",
+    `${FENCE}<p>{cond ? "a}" : "Ride now today"}</p>\n`,
+  ],
+  [
+    "an escaped quote inside a string in an expression",
+    `${FENCE}<p>{cond ? "a\\"} Ride now today" : b}</p>\n`,
+  ],
   // MARKUP BUILT INSIDE A TEMPLATE LITERAL — FeeSchedule.astro's posted card and
   // example ledger are both assembled this way, `<th class="…">${esc(label)}</th>`
   // and so on. This is what actually holds the quote tracking: the two entries
@@ -201,25 +233,51 @@ const NOT_TEXT = [
   // omission: all 24 page files pass literal EN/ES title and description props
   // to BaseLayout, because #37's review deleted twelve such keys from src/i18n
   // for duplicating the page files. A rule covering attributes reverses that.
-  ["a title prop", `${FENCE}<BaseLayout title="Your ride, fair and clear. | YeRide" />\n`],
-  ["a description prop", `${FENCE}<BaseLayout description="Ride now today, with published fees." />\n`],
+  [
+    "a title prop",
+    `${FENCE}<BaseLayout title="Your ride, fair and clear. | YeRide" />\n`,
+  ],
+  [
+    "a description prop",
+    `${FENCE}<BaseLayout description="Ride now today, with published fees." />\n`,
+  ],
   ["an alt attribute", `${FENCE}<img src={mark} alt="Ride now today" />\n`],
-  ["an aria-label", `${FENCE}<a href="/fees" aria-label="Ride now today">x</a>\n`],
+  [
+    "an aria-label",
+    `${FENCE}<a href="/fees" aria-label="Ride now today">x</a>\n`,
+  ],
   // tagEnd's own hardening, inherited rather than re-proved: a ">" inside a
   // quoted attribute or an arrow function does not end the tag.
-  ["an arrow function in an attribute", `${FENCE}<button onclick={() => go("Ride now today")}>x</button>\n`],
-  ["a closing angle inside a quoted attribute", `${FENCE}<div data-x="a > b" data-y="Ride now today">x</div>\n`],
+  [
+    "an arrow function in an attribute",
+    `${FENCE}<button onclick={() => go("Ride now today")}>x</button>\n`,
+  ],
+  [
+    "a closing angle inside a quoted attribute",
+    `${FENCE}<div data-x="a > b" data-y="Ride now today">x</div>\n`,
+  ],
 ];
 
 for (const [name, source] of NOT_TEXT) {
   const found = nodes(source).filter((t) => isProse(t));
-  say(found.length === 0, `must not be read as template prose — ${name}`, JSON.stringify(found));
+  say(
+    found.length === 0,
+    `must not be read as template prose — ${name}`,
+    JSON.stringify(found),
+  );
 }
 
 // Only a LEADING fence is frontmatter. A "---" further down is ordinary text,
 // and treating it as a fence would blank everything above it.
-say(templateStart(`<p>a</p>\n---\n<p>b</p>\n`) === 0, "a '---' in the body is not a frontmatter fence");
-say(templateStart(FENCE) === FENCE.length, "a leading fence ends where it closes", String(templateStart(FENCE)));
+say(
+  templateStart(`<p>a</p>\n---\n<p>b</p>\n`) === 0,
+  "a '---' in the body is not a frontmatter fence",
+);
+say(
+  templateStart(FENCE) === FENCE.length,
+  "a leading fence ends where it closes",
+  String(templateStart(FENCE)),
+);
 
 // ------------------------------------------------- the prose test itself
 //
@@ -231,7 +289,10 @@ say(templateStart(FENCE) === FENCE.length, "a leading fence ends where it closes
 // digits, so it would have shipped a rule that fails to force the one cleanup
 // #88 names. These two lists pin the boundary in both directions.
 const PROSE = [
-  ["the copyright line, the only prose in the tree when the rule landed", "© 2026 YeRide"],
+  [
+    "the copyright line, the only prose in the tree when the rule landed",
+    "© 2026 YeRide",
+  ],
   ["a sentence", "Ride now today"],
   ["two words", "Ride now"],
   ["a year and a word — what candidate B could not see", "2026 YeRide"],
@@ -248,8 +309,10 @@ const NOT_PROSE = [
   ["whitespace", "   "],
 ];
 
-for (const [name, text] of PROSE) say(isProse(text), `must be prose — ${name}`, text);
-for (const [name, text] of NOT_PROSE) say(!isProse(text), `must not be prose — ${name}`, text);
+for (const [name, text] of PROSE)
+  say(isProse(text), `must be prose — ${name}`, text);
+for (const [name, text] of NOT_PROSE)
+  say(!isProse(text), `must not be prose — ${name}`, text);
 
 // --------------------------------------------------- 2. the gate, end to end
 // The gate walks ROOT = "src" relative to its working directory, so a temp tree
@@ -267,22 +330,46 @@ const MISPLACED_MSG = "astro-prose-allow must OPEN its own comment";
   const { code, out } = src({
     "src/Clean.astro": `${FENCE}<p>{lead}</p>\n<p>→</p>\n`,
   });
-  say(code === 0, "fixture baseline — a tree with no template prose must pass", out.trim());
+  say(
+    code === 0,
+    "fixture baseline — a tree with no template prose must pass",
+    out.trim(),
+  );
 }
 
 // THE POSITIVE CONTROL FOR THE RULE ITSELF.
 {
-  const { code, out } = src({ "src/Bad.astro": `${FENCE}<p>Ride now today</p>\n` });
-  say(code === 1, "the GATE must fail on literal prose in a text node", out.trim());
-  say(out.includes(PROSE_MSG), "and must name literal prose as the cause", out.trim());
-  say(out.includes("src/Bad.astro:4"), "and must report the line the node starts on", out.trim());
+  const { code, out } = src({
+    "src/Bad.astro": `${FENCE}<p>Ride now today</p>\n`,
+  });
+  say(
+    code === 1,
+    "the GATE must fail on literal prose in a text node",
+    out.trim(),
+  );
+  say(
+    out.includes(PROSE_MSG),
+    "and must name literal prose as the cause",
+    out.trim(),
+  );
+  say(
+    out.includes("src/Bad.astro:4"),
+    "and must report the line the node starts on",
+    out.trim(),
+  );
 }
 
 // The copyright, byte for byte as Footer.astro carried it. This is the cleanup
 // the rule forced, and the control that stops it coming back.
 {
-  const { code, out } = src({ "src/Footer.astro": `${FENCE}<p>© 2026 YeRide</p>\n` });
-  say(code === 1 && out.includes(PROSE_MSG), "the GATE must fail on the footer copyright", out.trim());
+  const { code, out } = src({
+    "src/Footer.astro": `${FENCE}<p>© 2026 YeRide</p>\n`,
+  });
+  say(
+    code === 1 && out.includes(PROSE_MSG),
+    "the GATE must fail on the footer copyright",
+    out.trim(),
+  );
 }
 
 // The regression, END TO END: an expression comment with an apostrophe must not
@@ -292,7 +379,11 @@ const MISPLACED_MSG = "astro-prose-allow must OPEN its own comment";
   const { code, out } = src({
     "src/Fees.astro": `${FENCE}<div>{/* Stripe's fee is not YeRide's */}<p>Ride now today</p></div>\n`,
   });
-  say(code === 1 && out.includes(PROSE_MSG), "the GATE must fail on prose after an expression comment", out.trim());
+  say(
+    code === 1 && out.includes(PROSE_MSG),
+    "the GATE must fail on prose after an expression comment",
+    out.trim(),
+  );
 }
 
 // A <script> body must not fail the build. This is the false-positive direction,
@@ -311,7 +402,11 @@ const MISPLACED_MSG = "astro-prose-allow must OPEN its own comment";
   const { code, out } = src({
     "src/Page.astro": `${FENCE}<BaseLayout title="Your ride, fair and clear. | YeRide" description="Ride now today." />\n`,
   });
-  say(code === 0, "literal title and description props must not fail the build", out.trim());
+  say(
+    code === 0,
+    "literal title and description props must not fail the build",
+    out.trim(),
+  );
 }
 
 // ------------------------------------------------------------- the hatch
@@ -323,8 +418,16 @@ const MISPLACED_MSG = "astro-prose-allow must OPEN its own comment";
     "src/Legal.astro": `${FENCE}<!-- astro-prose-allow: quoted statute, cannot move (#88) -->\n<p>Ride now today</p>\n`,
   });
   say(code === 0, "a pragma on the line above blesses the node", out.trim());
-  say(out.includes("quoted statute, cannot move (#88)"), "and the gate prints its reason", out.trim());
-  say(!out.includes("-->"), "and the reason does not carry its closing delimiter", out.trim());
+  say(
+    out.includes("quoted statute, cannot move (#88)"),
+    "and the gate prints its reason",
+    out.trim(),
+  );
+  say(
+    !out.includes("-->"),
+    "and the reason does not carry its closing delimiter",
+    out.trim(),
+  );
 }
 
 // ...and it covers a node on its OWN line, reachable exactly when the pragma
@@ -341,14 +444,22 @@ const MISPLACED_MSG = "astro-prose-allow must OPEN its own comment";
   const { code, out } = src({
     "src/Legal.astro": `${FENCE}<!-- astro-prose-allow: quoted statute (#88) -->Ride now today\n`,
   });
-  say(code === 0, "a pragma covers a node starting on its own line", out.trim());
+  say(
+    code === 0,
+    "a pragma covers a node starting on its own line",
+    out.trim(),
+  );
 }
 
 {
   const { code, out } = src({
     "src/Legal.astro": `${FENCE}<!-- astro-prose-allow: brand approved -->\n<p>Ride now today</p>\n`,
   });
-  say(code === 1 && out.includes("must name the ticket"), "a ticketless pragma must fail", out.trim());
+  say(
+    code === 1 && out.includes("must name the ticket"),
+    "a ticketless pragma must fail",
+    out.trim(),
+  );
 }
 
 {
@@ -370,8 +481,16 @@ const MISPLACED_MSG = "astro-prose-allow must OPEN its own comment";
   const { code, out } = src({
     "src/Bad.astro": `${FENCE}<p data-src="https://x.test/a">Ride now today astro-prose-allow: ok #88</p>\n`,
   });
-  say(code === 1, "the GATE must fail on #100's exploit line in this token", out.trim());
-  say(out.includes(MISPLACED_MSG), "and must name the misplaced pragma as the cause", out.trim());
+  say(
+    code === 1,
+    "the GATE must fail on #100's exploit line in this token",
+    out.trim(),
+  );
+  say(
+    out.includes(MISPLACED_MSG),
+    "and must name the misplaced pragma as the cause",
+    out.trim(),
+  );
 }
 
 // The two gates must not read each other's pragmas — the reason the tokens
@@ -382,7 +501,11 @@ const MISPLACED_MSG = "astro-prose-allow must OPEN its own comment";
   const { code, out } = src({
     "src/Legal.astro": `${FENCE}<!-- copy-gate-allow: the other gate's token (#88) -->\n<p>Ride now today</p>\n`,
   });
-  say(code === 1 && out.includes(PROSE_MSG), "a copy-gate-allow must not bless template prose", out.trim());
+  say(
+    code === 1 && out.includes(PROSE_MSG),
+    "a copy-gate-allow must not bless template prose",
+    out.trim(),
+  );
 }
 
 console.log(

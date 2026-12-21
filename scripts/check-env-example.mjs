@@ -50,8 +50,12 @@ const FILE = ".env.example";
 // rule check-env.mjs applies to a missing Vite.
 if (!existsSync(FILE)) {
   console.error(`✗ env example — ${FILE} is missing, so nothing was checked`);
-  console.error(`  It is committed on purpose: .gitignore has \`.env*\` with \`!.env.example\`.`);
-  console.error(`  Restore it, or if it was deliberately deleted, delete this check with it.`);
+  console.error(
+    `  It is committed on purpose: .gitignore has \`.env*\` with \`!.env.example\`.`,
+  );
+  console.error(
+    `  Restore it, or if it was deliberately deleted, delete this check with it.`,
+  );
   process.exit(1);
 }
 
@@ -67,7 +71,10 @@ for (const raw of readFileSync(FILE, "utf8").split("\n")) {
   if (!line || line.startsWith("#")) continue;
   const eq = line.indexOf("=");
   if (eq === -1) continue;
-  const name = line.slice(0, eq).replace(/^export\s+/, "").trim();
+  const name = line
+    .slice(0, eq)
+    .replace(/^export\s+/, "")
+    .trim();
   // A line that opens with `=` has no name to report; skipping it keeps the
   // failure text from naming the empty string.
   if (!name) continue;
@@ -97,12 +104,22 @@ for (const n of duplicates) {
 }
 
 if (errors.length) {
-  console.error(`✗ env example (${errors.length} disagreement${errors.length > 1 ? "s" : ""})`);
+  console.error(
+    `✗ env example (${errors.length} disagreement${errors.length > 1 ? "s" : ""})`,
+  );
   for (const e of errors) console.error(`  ${e}`);
-  console.error(`\n  These two must name the same variables. Adding one is a four-place`);
-  console.error(`  change: scripts/env-required.mjs, ${FILE}, the "Create env file" step`);
-  console.error(`  in .github/workflows/deploy-all.yml, and the GitHub Secret itself.`);
+  console.error(
+    `\n  These two must name the same variables. Adding one is a four-place`,
+  );
+  console.error(
+    `  change: scripts/env-required.mjs, ${FILE}, the "Create env file" step`,
+  );
+  console.error(
+    `  in .github/workflows/deploy-all.yml, and the GitHub Secret itself.`,
+  );
   process.exit(1);
 }
 
-console.log(`✓ env example (${expected.size} names match scripts/env-required.mjs)`);
+console.log(
+  `✓ env example (${expected.size} names match scripts/env-required.mjs)`,
+);

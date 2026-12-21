@@ -25,14 +25,23 @@ import { fileURLToPath } from "node:url";
 
 import { runGate } from "./copy-gate-fixture.mjs";
 import { PATTERNS } from "./copy-gate-patterns.mjs";
-import { countOccurrences, isPermitted, matchesIn, permissionsIn, viewsOf } from "./copy-gate-normalise.mjs";
+import {
+  countOccurrences,
+  isPermitted,
+  matchesIn,
+  permissionsIn,
+  viewsOf,
+} from "./copy-gate-normalise.mjs";
 
 const matches = (s) => PATTERNS.filter((p) => p.re.test(s));
 
 // ---------------------------------------------------------------- must fire
 const FORBIDDEN = [
   // the three strings that actually shipped, pre-#75
-  ["ES meta as shipped", "Transporte compartido hecho en el Sur de la Florida. Sin comisión, tarifas fijas y publicadas, y un tarifario que cualquiera puede leer."],
+  [
+    "ES meta as shipped",
+    "Transporte compartido hecho en el Sur de la Florida. Sin comisión, tarifas fijas y publicadas, y un tarifario que cualquiera puede leer.",
+  ],
   ["ES fact strip as shipped", "Tarifas fijas y publicadas."],
   ["ES feeH3 as shipped", "Tarifas fijas y publicadas. Sin comisión."],
   // the ES adjective class, noun first
@@ -101,16 +110,34 @@ const FORBIDDEN = [
   // that is why the removal and these patterns are one commit.
   ["EN home fact 3, as shipped", "Card or cash."],
   ["ES home fact 3, as shipped", "Tarjeta o efectivo."],
-  ["EN /riders meta, as shipped", "Published rates — base, miles, minutes. The same math every trip, and every fee published. Card or cash."],
-  ["ES /riders meta, as shipped", "Tarifas publicadas — base, millas, minutos. Las mismas cuentas en cada viaje y cada cargo publicado. Tarjeta o efectivo."],
+  [
+    "EN /riders meta, as shipped",
+    "Published rates — base, miles, minutes. The same math every trip, and every fee published. Card or cash.",
+  ],
+  [
+    "ES /riders meta, as shipped",
+    "Tarifas publicadas — base, millas, minutos. Las mismas cuentas en cada viaje y cada cargo publicado. Tarjeta o efectivo.",
+  ],
   ["EN terms §4, as shipped", "You can pay by card or in cash."],
   ["ES terms §4, as shipped", "Usted puede pagar con tarjeta o en efectivo."],
-  ["EN terms §4 second block, as shipped", "Cash is handed to the driver directly; YeRide is not part of that exchange beyond recording that the ride was paid in cash."],
-  ["ES terms §4 second block, as shipped", "El efectivo se le entrega directamente al conductor; YeRide no participa en ese intercambio más allá de registrar que el viaje se pagó en efectivo."],
+  [
+    "EN terms §4 second block, as shipped",
+    "Cash is handed to the driver directly; YeRide is not part of that exchange beyond recording that the ride was paid in cash.",
+  ],
+  [
+    "ES terms §4 second block, as shipped",
+    "El efectivo se le entrega directamente al conductor; YeRide no participa en ese intercambio más allá de registrar que el viaje se pagó en efectivo.",
+  ],
   ["EN /fees line struck by #107", "Cash fares have none."],
   ["ES /fees line struck by #107", "Los viajes en efectivo no la tienen."],
-  ["EN /fees footnote struck by #107", "On a cash fare there’s no card processing — the driver keeps "],
-  ["ES /fees footnote struck by #107", "En un viaje en efectivo no hay procesamiento de tarjeta — a quien maneja le quedan "],
+  [
+    "EN /fees footnote struck by #107",
+    "On a cash fare there’s no card processing — the driver keeps ",
+  ],
+  [
+    "ES /fees footnote struck by #107",
+    "En un viaje en efectivo no hay procesamiento de tarjeta — a quien maneja le quedan ",
+  ],
   // Wordings NOBODY WROTE. This is the half a conjunction-only rule would miss,
   // and the reason the bare word is in the list at all: the enumeration failure
   // is this map's recurring one, and a bar that only knows the phrasings someone
@@ -121,58 +148,139 @@ const FORBIDDEN = [
   ["EN unwritten — 'in cash or by card'", "Pay in cash or by card."],
   ["ES unwritten — aceptamos", "Aceptamos efectivo."],
   ["ES unwritten — imperative", "Paga en efectivo si prefieres."],
-  ["ES unwritten — reversed conjunction", "Efectivo o tarjeta, como prefieras."],
-  ["ES unwritten — 'efectivo o con tarjeta'", "Puedes pagar en efectivo o con tarjeta."],
+  [
+    "ES unwritten — reversed conjunction",
+    "Efectivo o tarjeta, como prefieras.",
+  ],
+  [
+    "ES unwritten — 'efectivo o con tarjeta'",
+    "Puedes pagar en efectivo o con tarjeta.",
+  ],
 ];
 
 // ------------------------------------------------------------ must NOT fire
 const ALLOWED = [
   // what #75 shipped
-  ["ES meta", "Transporte compartido hecho en el Sur de la Florida. Sin comisión, cargos fijos y publicados, y un tarifario que cualquiera puede leer."],
+  [
+    "ES meta",
+    "Transporte compartido hecho en el Sur de la Florida. Sin comisión, cargos fijos y publicados, y un tarifario que cualquiera puede leer.",
+  ],
   ["ES fact strip", "Cargos fijos y publicados."],
   ["ES feeH3", "Cargos fijos y publicados. Sin comisión."],
-  ["ES home driver support", "Sin comisión. Cargos de tecnología fijos y publicados — nunca un porcentaje de la tarifa."],
-  ["ES drivers support", "YeRide no cobra comisión. Pagas cargos de tecnología fijos y publicados — nunca un porcentaje de la tarifa. Sin suscripciones, sin cargos escondidos."],
-  ["ES drivers meta", "Sin comisión — los cargos de YeRide son fijos, publicados y nunca un porcentaje de la tarifa. Usa YeRide junto a Uber y Lyft."],
+  [
+    "ES home driver support",
+    "Sin comisión. Cargos de tecnología fijos y publicados — nunca un porcentaje de la tarifa.",
+  ],
+  [
+    "ES drivers support",
+    "YeRide no cobra comisión. Pagas cargos de tecnología fijos y publicados — nunca un porcentaje de la tarifa. Sin suscripciones, sin cargos escondidos.",
+  ],
+  [
+    "ES drivers meta",
+    "Sin comisión — los cargos de YeRide son fijos, publicados y nunca un porcentaje de la tarifa. Usa YeRide junto a Uber y Lyft.",
+  ],
   // THE LIVE EN COPY. A sentence-wide EN gap fires on all four of these.
-  ["EN home driver support", "No commission. Flat, published tech fees — never a percentage of the fare."],
-  ["EN drivers support", "YeRide takes no commission. You pay flat, published tech fees — never a percentage of the fare. No subscriptions, no hidden fees."],
-  ["EN home meta", "Rideshare built in South Florida. No commission, flat published fees, and a rate card anyone can read."],
-  ["EN drivers meta", "No commission — YeRide's fees are flat, published, and never a percentage of the fare."],
-  ["EN fees family lead", "Flat, per-trip, published. This is how YeRide earns — never a percentage of the fare."],
+  [
+    "EN home driver support",
+    "No commission. Flat, published tech fees — never a percentage of the fare.",
+  ],
+  [
+    "EN drivers support",
+    "YeRide takes no commission. You pay flat, published tech fees — never a percentage of the fare. No subscriptions, no hidden fees.",
+  ],
+  [
+    "EN home meta",
+    "Rideshare built in South Florida. No commission, flat published fees, and a rate card anyone can read.",
+  ],
+  [
+    "EN drivers meta",
+    "No commission — YeRide's fees are flat, published, and never a percentage of the fare.",
+  ],
+  [
+    "EN fees family lead",
+    "Flat, per-trip, published. This is how YeRide earns — never a percentage of the fare.",
+  ],
   ["EN fact strip", "Flat, published fees."],
   // the Terms' honest denials — the copy these rules exist to protect
-  ["ES Terms denial", "Las tarifas se miden con taxímetro. Se calculan a partir de las tarifas publicadas de base, distancia y tiempo del área de servicio, y no se pactan de antemano. El estimado de este sitio es un estimado: el taxímetro decide."],
-  ["EN Terms denial", "Fares are metered. They are calculated from the published base, distance and time rates for the service area, and they are not agreed in advance. The estimate on this website is an estimate — the meter decides."],
+  [
+    "ES Terms denial",
+    "Las tarifas se miden con taxímetro. Se calculan a partir de las tarifas publicadas de base, distancia y tiempo del área de servicio, y no se pactan de antemano. El estimado de este sitio es un estimado: el taxímetro decide.",
+  ],
+  [
+    "EN Terms denial",
+    "Fares are metered. They are calculated from the published base, distance and time rates for the service area, and they are not agreed in advance. The estimate on this website is an estimate — the meter decides.",
+  ],
   // "única"/"único" meaning ONLY — the false positive that forced adjacency
   ["única = only, with tarifas", "Tarifas en la única zona donde operamos."],
-  ["única = only, longer", "Las tarifas de la única área de servicio que cubrimos."],
-  ["única = only, adj first", "La única tarifa que cobramos es la del taxímetro."],
-  ["único = only, with precio", "El precio en el único mercado donde operamos."],
+  [
+    "única = only, longer",
+    "Las tarifas de la única área de servicio que cubrimos.",
+  ],
+  [
+    "única = only, adj first",
+    "La única tarifa que cobramos es la del taxímetro.",
+  ],
+  [
+    "único = only, with precio",
+    "El precio en el único mercado donde operamos.",
+  ],
   ["únicamente is not única", "únicamente lo que su parte requiere:"],
   // accent and word-boundary traps
-  ["segundo plano", "en segundo plano, no solo mientras usted mira la pantalla"],
+  [
+    "segundo plano",
+    "en segundo plano, no solo mientras usted mira la pantalla",
+  ],
   // the nonsense the broken masculine alternation used to accept
   ["not a word", "precio fijodo"],
   // tarifa used legitimately — the meter, the rate card
-  ["hero sub", "Tarifas publicadas — base, millas, minutos. El precio sigue al viaje."],
-  ["riders pillar 2", "Tarifas publicadas — base, millas, minutos. El precio sigue al viaje, no lo que la app cree que puedes pagar."],
+  [
+    "hero sub",
+    "Tarifas publicadas — base, millas, minutos. El precio sigue al viaje.",
+  ],
+  [
+    "riders pillar 2",
+    "Tarifas publicadas — base, millas, minutos. El precio sigue al viaje, no lo que la app cree que puedes pagar.",
+  ],
   ["minimum fare", "Tarifa mínima"],
   ["meter fare", "Tarifa del taxímetro"],
   ["percent of fare", "de la tarifa"],
   ["today's rates", "Ejemplo con las tarifas de hoy"],
   ["loading", "Cargando las tarifas actuales…"],
-  ["Stripe's rate ES", "La tarifa estándar de las redes de tarjetas, que paga quien maneja en viajes con tarjeta."],
-  ["Terms encode the distinction", "Cada tarifa que YeRide mide y cada cargo que aplica están publicados en el tarifario, en www.yeride.com/es/fees."],
-  ["fare estimate lead", "De dónde a dónde. Te mostramos lo que costaría el viaje con las tarifas de hoy."],
-  ["service area note", "Todo estimado aquí usa las tarifas de esta área, incluso para una ruta fuera de ella — un precio no significa que YeRide opere allí."],
-  ["Stripe, ni lo fija", "En los viajes con tarjeta, Stripe le cobra su cargo de procesamiento directamente a la cuenta de quien maneja. YeRide nunca lo toca ni lo fija."],
+  [
+    "Stripe's rate ES",
+    "La tarifa estándar de las redes de tarjetas, que paga quien maneja en viajes con tarjeta.",
+  ],
+  [
+    "Terms encode the distinction",
+    "Cada tarifa que YeRide mide y cada cargo que aplica están publicados en el tarifario, en www.yeride.com/es/fees.",
+  ],
+  [
+    "fare estimate lead",
+    "De dónde a dónde. Te mostramos lo que costaría el viaje con las tarifas de hoy.",
+  ],
+  [
+    "service area note",
+    "Todo estimado aquí usa las tarifas de esta área, incluso para una ruta fuera de ella — un precio no significa que YeRide opere allí.",
+  ],
+  [
+    "Stripe, ni lo fija",
+    "En los viajes con tarjeta, Stripe le cobra su cargo de procesamiento directamente a la cuenta de quien maneja. YeRide nunca lo toca ni lo fija.",
+  ],
   // EN meter/fee vocabulary, and "flat" as a rule-kind identifier
-  ["EN published rates", "Published rates — base, miles, minutes. The fare follows the ride."],
+  [
+    "EN published rates",
+    "Published rates — base, miles, minutes. The fare follows the ride.",
+  ],
   ["EN today's rates", "Example at today’s rates"],
   ["EN loading rates", "Loading current rates…"],
-  ["EN Stripe's rate", "The card networks' standard rate, borne by the driver on card fares."],
-  ["EN estimate note", "Every estimate here uses this area's rates, even for a route outside it — a price is not a promise that YeRide operates there."],
+  [
+    "EN Stripe's rate",
+    "The card networks' standard rate, borne by the driver on card fares.",
+  ],
+  [
+    "EN estimate note",
+    "Every estimate here uses this area's rates, even for a route outside it — a price is not a promise that YeRide operates there.",
+  ],
   ["EN rule kind", 'case "flat": {'],
   ["EN type member", '| { kind: "flat"; amount: number }'],
   // CARD copy, which the cash bar must leave entirely alone (#111). Card is the
@@ -180,18 +288,33 @@ const ALLOWED = [
   // correct; a cash pattern that reached any of them would be barring the truth
   // in order to bar a falsehood. "card fare" and "viaje con tarjeta" are the
   // closest calls, being a payment word beside a fare word.
-  ["EN Stripe body", "On card fares, Stripe charges its processing fee directly to the driver’s own account. YeRide never touches it and doesn’t set it."],
+  [
+    "EN Stripe body",
+    "On card fares, Stripe charges its processing fee directly to the driver’s own account. YeRide never touches it and doesn’t set it.",
+  ],
   ["EN Stripe H2", "Card processing is Stripe’s, not YeRide’s"],
   ["EN driver total, card", "Total — card fare"],
   ["EN driver total, before card", "Total — before card processing"],
   ["EN terms §4 as it now reads", "You pay by card."],
-  ["EN terms §4 Stripe block", "Card payments are processed by Stripe, and paying by card means accepting Stripe's terms as well as these."],
-  ["EN privacy card details", "Payment — card details are entered into Stripe, not into YeRide, and we never see or store a card number."],
+  [
+    "EN terms §4 Stripe block",
+    "Card payments are processed by Stripe, and paying by card means accepting Stripe's terms as well as these.",
+  ],
+  [
+    "EN privacy card details",
+    "Payment — card details are entered into Stripe, not into YeRide, and we never see or store a card number.",
+  ],
   ["ES Stripe H2", "El procesamiento de tarjeta es de Stripe, no de YeRide"],
   ["ES driver total, card", "Total — viaje con tarjeta"],
-  ["ES driver total, before card", "Total — antes del procesamiento de tarjeta"],
+  [
+    "ES driver total, before card",
+    "Total — antes del procesamiento de tarjeta",
+  ],
   ["ES terms §4 as it now reads", "Usted paga con tarjeta."],
-  ["ES terms §4 Stripe block", "Los pagos con tarjeta los procesa Stripe, y pagar con tarjeta implica aceptar también los términos de Stripe."],
+  [
+    "ES terms §4 Stripe block",
+    "Los pagos con tarjeta los procesa Stripe, y pagar con tarjeta implica aceptar también los términos de Stripe.",
+  ],
 ];
 
 // ------------------------------------------------------- catastrophic backtracking
@@ -229,7 +352,9 @@ const check = (label, list, wantMatch) => {
       console.log(`FAIL  ${label} — nothing matched: ${name}\n      ${s}`);
       failures++;
     } else if (!wantMatch && hit.length > 0) {
-      console.log(`FAIL  ${label} — false positive: ${name}\n      ${s}\n      matched: ${hit.map((p) => p.re.source).join("\n               ")}`);
+      console.log(
+        `FAIL  ${label} — false positive: ${name}\n      ${s}\n      matched: ${hit.map((p) => p.re.source).join("\n               ")}`,
+      );
       failures++;
     }
   }
@@ -243,8 +368,12 @@ for (const [i, s] of PATHOLOGICAL.entries()) {
   PATTERNS.forEach((p) => p.re.test(s));
   const ms = Number(process.hrtime.bigint() - t0) / 1e6;
   if (ms > BUDGET_MS) {
-    console.log(`FAIL  backtracking — case ${i} (len ${s.length}) took ${ms.toFixed(0)}ms, budget ${BUDGET_MS}ms.`);
-    console.log(`      GAP and WORD have almost certainly stopped being disjoint.`);
+    console.log(
+      `FAIL  backtracking — case ${i} (len ${s.length}) took ${ms.toFixed(0)}ms, budget ${BUDGET_MS}ms.`,
+    );
+    console.log(
+      `      GAP and WORD have almost certainly stopped being disjoint.`,
+    );
     failures++;
   }
 }
@@ -264,10 +393,15 @@ for (const [i, s] of PATHOLOGICAL.entries()) {
 // it was permitted and none was asked.
 
 // ---- layer 1: the reading machine. Accusations left standing after withdrawal.
-const accusations = (text, { markup = false, includeFabricating = false } = {}) => {
+const accusations = (
+  text,
+  { markup = false, includeFabricating = false } = {},
+) => {
   const views = viewsOf(text, { markup, includeFabricating });
   const permissions = permissionsIn(views, PATTERNS);
-  return matchesIn(views, PATTERNS).filter((m) => !isPermitted(permissions, m.at, m.offsets));
+  return matchesIn(views, PATTERNS).filter(
+    (m) => !isPermitted(permissions, m.at, m.offsets),
+  );
 };
 
 // Withdrawn: every split this normaliser exists to see through. The first is the
@@ -276,15 +410,27 @@ const accusations = (text, { markup = false, includeFabricating = false } = {}) 
 const PERMITTED = [
   ["as shipped, one line", `  surgeH2: "No surge today",`, {}],
   ["non-breaking space", "<h2>No surge&nbsp;today</h2>", { markup: true }],
-  ["the legacy no-semicolon form", "<h2>No surge&nbsptoday</h2>", { markup: true }],
-  ["wrapped by a formatter", "<h2>\n  No surge\n  today\n</h2>", { markup: true }],
+  [
+    "the legacy no-semicolon form",
+    "<h2>No surge&nbsptoday</h2>",
+    { markup: true },
+  ],
+  [
+    "wrapped by a formatter",
+    "<h2>\n  No surge\n  today\n</h2>",
+    { markup: true },
+  ],
   ["the word bolded", "<h2>No surge <b>today</b></h2>", { markup: true }],
   ["a JS escape in the bundle", `const h = "No surge \\u0074oday";`, {}],
   // The permitted phrase with a gap of its OWN. isPermitted compares the bytes
   // each side was read from, and both sides drop bytes — here the accusation
   // comes from a view that removed the tag from the middle of the claim, and
   // comparing outer ranges would leave this accused.
-  ["the claim itself split by a tag", "<h2>No <b>surge</b> today</h2>", { markup: true }],
+  [
+    "the claim itself split by a tag",
+    "<h2>No <b>surge</b> today</h2>",
+    { markup: true },
+  ],
   // §5's SECOND and THIRD permitted phrases, added by #111: the privacy policy's
   // Payment paragraph, in both languages. It is a CONDITIONAL describing what
   // YeRide would store in a case that cannot arise, not an offer of a payment
@@ -292,11 +438,31 @@ const PERMITTED = [
   // per-line pragma because that paragraph SHIPS: pragmas are stripped by the
   // build, so a pragma would have left the dist gate needing a hand-blessed
   // entry keyed to an exact occurrence count inside a legal document.
-  ["EN privacy conditional, as shipped", `"a rider pays cash, the fare passes from rider to driver in person; "`, {}],
-  ["ES privacy conditional, as shipped", `"un pasajero paga en efectivo, la tarifa va del pasajero al conductor "`, {}],
-  ["EN privacy conditional, word emphasised", "<p>When a rider pays <b>cash</b>, the fare passes.</p>", { markup: true }],
-  ["EN privacy conditional, wrapped by a formatter", "<p>When a rider\n  pays cash, the fare passes.</p>", { markup: true }],
-  ["ES privacy conditional, non-breaking space", "<p>Cuando un pasajero paga en&nbsp;efectivo, la tarifa va.</p>", { markup: true }],
+  [
+    "EN privacy conditional, as shipped",
+    `"a rider pays cash, the fare passes from rider to driver in person; "`,
+    {},
+  ],
+  [
+    "ES privacy conditional, as shipped",
+    `"un pasajero paga en efectivo, la tarifa va del pasajero al conductor "`,
+    {},
+  ],
+  [
+    "EN privacy conditional, word emphasised",
+    "<p>When a rider pays <b>cash</b>, the fare passes.</p>",
+    { markup: true },
+  ],
+  [
+    "EN privacy conditional, wrapped by a formatter",
+    "<p>When a rider\n  pays cash, the fare passes.</p>",
+    { markup: true },
+  ],
+  [
+    "ES privacy conditional, non-breaking space",
+    "<p>Cuando un pasajero paga en&nbsp;efectivo, la tarifa va.</p>",
+    { markup: true },
+  ],
 ];
 
 // Still accused. Each is a bound from permissionsIn or isPermitted, written as
@@ -308,11 +474,21 @@ const STILL_ACCUSED = [
   ["across a paragraph break", "No surge\n\ntoday is different.", {}, 1],
   // isPermitted's overlap bound: a permitted phrase elsewhere in the file must not
   // excuse a bare claim here. Two occurrences, one excused, exactly one left.
-  ["a permitted phrase does not excuse a second, bare one", `const a = "No surge today";\nconst b = "No surge, ever.";`, {}, 1],
+  [
+    "a permitted phrase does not excuse a second, bare one",
+    `const a = "No surge today";\nconst b = "No surge, ever.";`,
+    {},
+    1,
+  ],
   // permissionsIn's fabrication bound, and the reason it is not decorative: under
   // "tags-as-space" this reads as the permitted phrase, and to a reader it reads
   // "No surgetoday". A view that can invent a phrase may accuse, never excuse.
-  ["a fabricating view cannot excuse", "<p>No surge<i></i>today</p>", { markup: true, includeFabricating: true }, 1],
+  [
+    "a fabricating view cannot excuse",
+    "<p>No surge<i></i>today</p>",
+    { markup: true, includeFabricating: true },
+    1,
+  ],
   // THE SPAN-SWALLOW BYPASS, found by an independent review of the first revision
   // of this fix and green in both gates at the time. Under "tags-removed" this
   // reads as the permitted phrase, and the OUTER SPAN of that reading covers the
@@ -340,7 +516,12 @@ const STILL_ACCUSED = [
   // phrase that is THE SENTENCE rather than a fragment of it. This group is the
   // argument for that length, and every entry is a shape that must stay accused.
   ["the canonical barred line", "<p>Card or cash.</p>", { markup: true }, 1],
-  ["the ES canonical barred line", "<p>Tarjeta o efectivo.</p>", { markup: true }, 1],
+  [
+    "the ES canonical barred line",
+    "<p>Tarjeta o efectivo.</p>",
+    { markup: true },
+    1,
+  ],
   //
   // THE LAUNDERING CLASS, and it is a class rather than a case — which is what
   // #111's first revision got wrong. Withdrawal is over OVERLAPPING BYTES, so
@@ -355,11 +536,36 @@ const STILL_ACCUSED = [
   // Each entry below is written so it would be WITHDRAWN under the fragment and
   // is ACCUSED under the sentence. Shorten either `permits` and this whole group
   // fails: that is the bound that replaced the deleted conjunction layer.
-  ["an offer built on the permitted opening — no conjunction", "When a rider pays cash, the driver keeps every dollar of it.", {}, 1],
-  ["the ES offer built on the permitted opening", "Cuando un pasajero paga en efectivo, quien maneja se queda con todo.", {}, 1],
-  ["a conjunction built on the permitted opening", "When a rider pays cash or card, the fare passes.", {}, 1],
-  ["the ES conjunction built on the permitted opening", "Cuando un pasajero paga en efectivo o con tarjeta, la tarifa va.", {}, 1],
-  ["the permitted opening trailing off into an offer", "A rider pays cash and keeps it simple.", {}, 1],
+  [
+    "an offer built on the permitted opening — no conjunction",
+    "When a rider pays cash, the driver keeps every dollar of it.",
+    {},
+    1,
+  ],
+  [
+    "the ES offer built on the permitted opening",
+    "Cuando un pasajero paga en efectivo, quien maneja se queda con todo.",
+    {},
+    1,
+  ],
+  [
+    "a conjunction built on the permitted opening",
+    "When a rider pays cash or card, the fare passes.",
+    {},
+    1,
+  ],
+  [
+    "the ES conjunction built on the permitted opening",
+    "Cuando un pasajero paga en efectivo o con tarjeta, la tarifa va.",
+    {},
+    1,
+  ],
+  [
+    "the permitted opening trailing off into an offer",
+    "A rider pays cash and keeps it simple.",
+    {},
+    1,
+  ],
   // isPermitted's overlap bound, on the new permissions: the privacy sentence
   // must excuse its own bytes and nothing else in the file.
   [
@@ -416,10 +622,24 @@ const src = (files) => runGate(GATE, { "public/.nojekyll": "", ...files });
 // The three splits from #82's own report, through the gate, in the file types
 // each would really be written in.
 for (const [name, files] of [
-  ["as shipped", { "src/i18n/feesCopy.ts": `export const c = {\n  surgeH2: "No surge today",\n};\n` }],
-  ["non-breaking space", { "src/components/Fees.astro": `<h2>No surge&nbsp;today</h2>\n` }],
-  ["wrapped by a formatter", { "src/components/Fees.astro": `<h2>\n  No surge\n  today\n</h2>\n` }],
-  ["the word bolded", { "src/components/Fees.astro": `<h2>No surge <b>today</b></h2>\n` }],
+  [
+    "as shipped",
+    {
+      "src/i18n/feesCopy.ts": `export const c = {\n  surgeH2: "No surge today",\n};\n`,
+    },
+  ],
+  [
+    "non-breaking space",
+    { "src/components/Fees.astro": `<h2>No surge&nbsp;today</h2>\n` },
+  ],
+  [
+    "wrapped by a formatter",
+    { "src/components/Fees.astro": `<h2>\n  No surge\n  today\n</h2>\n` },
+  ],
+  [
+    "the word bolded",
+    { "src/components/Fees.astro": `<h2>No surge <b>today</b></h2>\n` },
+  ],
 ]) {
   const { code, out } = src(files);
   say(code === 0, `the GATE must pass — permitted, ${name}`, out.trim());
@@ -429,7 +649,9 @@ for (const [name, files] of [
 // has stopped reading this pattern at all — which is precisely what a lookahead
 // widened "just a little" would produce.
 {
-  const { code, out } = src({ "src/components/Fees.astro": `<h2>No surge, ever.</h2>\n` });
+  const { code, out } = src({
+    "src/components/Fees.astro": `<h2>No surge, ever.</h2>\n`,
+  });
   say(
     code === 1 && /no surge/i.test(out),
     "the GATE must still fail — the bare claim",
@@ -454,15 +676,36 @@ for (const [name, files] of [
   const { code, out } = src({
     "src/i18n/legalCopy.ts": `export const c = {\n  a: "When a rider pays cash, the fare passes from rider to driver in person.",\n  b: "Cuando un pasajero paga en efectivo, la tarifa va del pasajero al conductor en persona.",\n};\n`,
   });
-  say(code === 0, "the GATE must pass — the privacy conditional, both languages", out.trim());
+  say(
+    code === 0,
+    "the GATE must pass — the privacy conditional, both languages",
+    out.trim(),
+  );
 }
 for (const [name, files] of [
-  ["EN canonical barred line", { "src/i18n/homeCopy.ts": `export const c = { facts: ["Card or cash."] };\n` }],
-  ["ES canonical barred line", { "src/i18n/homeCopy.ts": `export const c = { facts: ["Tarjeta o efectivo."] };\n` }],
-  ["a wording nobody wrote", { "src/components/Riders.astro": `<p>We accept cash.</p>\n` }],
+  [
+    "EN canonical barred line",
+    {
+      "src/i18n/homeCopy.ts": `export const c = { facts: ["Card or cash."] };\n`,
+    },
+  ],
+  [
+    "ES canonical barred line",
+    {
+      "src/i18n/homeCopy.ts": `export const c = { facts: ["Tarjeta o efectivo."] };\n`,
+    },
+  ],
+  [
+    "a wording nobody wrote",
+    { "src/components/Riders.astro": `<p>We accept cash.</p>\n` },
+  ],
 ]) {
   const { code, out } = src(files);
-  say(code === 1 && /(cash|efectivo)/i.test(out), `the GATE must fail — ${name}`, out.trim());
+  say(
+    code === 1 && /(cash|efectivo)/i.test(out),
+    `the GATE must fail — ${name}`,
+    out.trim(),
+  );
 }
 // The laundering class, through the gate, in BOTH languages — the ES half is not
 // decorative: an earlier revision pinned the EN shape at all three layers and the
@@ -470,13 +713,31 @@ for (const [name, files] of [
 // .test.mjs's two-layer doctrine exists to distrust. These are the controls that
 // would go green if either permitted phrase were shortened back to a fragment.
 for (const [name, literal] of [
-  ["an offer built on the permitted opening", `When a rider pays cash, the driver keeps every dollar of it.`],
-  ["the ES offer built on the permitted opening", `Cuando un pasajero paga en efectivo, quien maneja se queda con todo.`],
-  ["a conjunction built on the permitted opening", `When a rider pays cash or card, the fare passes.`],
-  ["the ES conjunction built on the permitted opening", `Cuando un pasajero paga en efectivo o con tarjeta, la tarifa va.`],
+  [
+    "an offer built on the permitted opening",
+    `When a rider pays cash, the driver keeps every dollar of it.`,
+  ],
+  [
+    "the ES offer built on the permitted opening",
+    `Cuando un pasajero paga en efectivo, quien maneja se queda con todo.`,
+  ],
+  [
+    "a conjunction built on the permitted opening",
+    `When a rider pays cash or card, the fare passes.`,
+  ],
+  [
+    "the ES conjunction built on the permitted opening",
+    `Cuando un pasajero paga en efectivo o con tarjeta, la tarifa va.`,
+  ],
 ]) {
-  const { code, out } = src({ "src/i18n/legalCopy.ts": `export const c = {\n  a: "${literal}",\n};\n` });
-  say(code === 1 && /(cash|efectivo)/i.test(out), `the GATE must fail — ${name}`, out.trim());
+  const { code, out } = src({
+    "src/i18n/legalCopy.ts": `export const c = {\n  a: "${literal}",\n};\n`,
+  });
+  say(
+    code === 1 && /(cash|efectivo)/i.test(out),
+    `the GATE must fail — ${name}`,
+    out.trim(),
+  );
 }
 
 // ---- layer 3: the DIST gate, over a fixture dist/ tree.
@@ -491,7 +752,9 @@ for (const [name, literal] of [
 // so this gate's ALLOWED entries all report "no longer appears" and it exits 1
 // whatever the surge verdict. The bare-claim control below is what stops "no
 // surge line" from being satisfied by a gate that has stopped reading at all.
-const DIST_GATE = fileURLToPath(new URL("./check-dist-copy-gate.mjs", import.meta.url));
+const DIST_GATE = fileURLToPath(
+  new URL("./check-dist-copy-gate.mjs", import.meta.url),
+);
 
 const surgeVerdict = (html) =>
   runGate(DIST_GATE, { "dist/fees/index.html": html })
@@ -505,11 +768,19 @@ for (const [name, html] of [
   ["wrapped by a formatter", "<h2>\n  No surge\n  today\n</h2>\n"],
 ]) {
   const lines = surgeVerdict(html);
-  say(lines.length === 0, `the DIST gate must not report — permitted, ${name}`, lines.join("\n      "));
+  say(
+    lines.length === 0,
+    `the DIST gate must not report — permitted, ${name}`,
+    lines.join("\n      "),
+  );
 }
 {
   const lines = surgeVerdict("<h2>No surge, ever.</h2>\n");
-  say(lines.length === 1, "the DIST gate must still report — the bare claim", lines.join("\n      "));
+  say(
+    lines.length === 1,
+    "the DIST gate must still report — the bare claim",
+    lines.join("\n      "),
+  );
 }
 // The laundering shape the fabrication bound exists to refuse. Under
 // "tags-as-space" — a view only this gate takes — the bytes read as the permitted
@@ -533,27 +804,58 @@ const cashVerdict = (html) =>
     .filter((line) => /"[^"]*(cash|efectivo)/i.test(line));
 
 for (const [name, html] of [
-  ["EN privacy conditional", "<p>When a rider pays cash, the fare passes from rider to driver in person.</p>\n"],
-  ["ES privacy conditional", "<p>Cuando un pasajero paga en efectivo, la tarifa va del pasajero al conductor en persona.</p>\n"],
-  ["EN privacy conditional, word emphasised", "<p>When a rider pays <b>cash</b>, the fare passes.</p>\n"],
+  [
+    "EN privacy conditional",
+    "<p>When a rider pays cash, the fare passes from rider to driver in person.</p>\n",
+  ],
+  [
+    "ES privacy conditional",
+    "<p>Cuando un pasajero paga en efectivo, la tarifa va del pasajero al conductor en persona.</p>\n",
+  ],
+  [
+    "EN privacy conditional, word emphasised",
+    "<p>When a rider pays <b>cash</b>, the fare passes.</p>\n",
+  ],
 ]) {
   const lines = cashVerdict(html);
-  say(lines.length === 0, `the DIST gate must not report — permitted, ${name}`, lines.join("\n      "));
+  say(
+    lines.length === 0,
+    `the DIST gate must not report — permitted, ${name}`,
+    lines.join("\n      "),
+  );
 }
 for (const [name, html] of [
   ["the canonical barred line", "<p>Card or cash.</p>\n"],
   ["the ES canonical barred line", "<p>Tarjeta o efectivo.</p>\n"],
-  ["an offer built on the permitted opening", "<p>When a rider pays cash, the driver keeps every dollar of it.</p>\n"],
-  ["the ES offer built on the permitted opening", "<p>Cuando un pasajero paga en efectivo, quien maneja se queda con todo.</p>\n"],
-  ["a conjunction built on the permitted opening", "<p>When a rider pays cash or card, the fare passes.</p>\n"],
-  ["the ES conjunction built on the permitted opening", "<p>Cuando un pasajero paga en efectivo o con tarjeta, la tarifa va.</p>\n"],
+  [
+    "an offer built on the permitted opening",
+    "<p>When a rider pays cash, the driver keeps every dollar of it.</p>\n",
+  ],
+  [
+    "the ES offer built on the permitted opening",
+    "<p>Cuando un pasajero paga en efectivo, quien maneja se queda con todo.</p>\n",
+  ],
+  [
+    "a conjunction built on the permitted opening",
+    "<p>When a rider pays cash or card, the fare passes.</p>\n",
+  ],
+  [
+    "the ES conjunction built on the permitted opening",
+    "<p>Cuando un pasajero paga en efectivo o con tarjeta, la tarifa va.</p>\n",
+  ],
   // Composed by the build out of parts innocent in the source — the one residual
   // only this gate can see, and the shape a PR author hits by accident.
   ["a claim welded together by the build", "<p>Card or<!-- --> cash.</p>\n"],
 ]) {
   const lines = cashVerdict(html);
-  say(lines.length >= 1, `the DIST gate must report — ${name}`, lines.join("\n      "));
+  say(
+    lines.length >= 1,
+    `the DIST gate must report — ${name}`,
+    lines.join("\n      "),
+  );
 }
 
-console.log(`${failures ? "✗" : "✓"} copy-gate patterns: ${checks} controls, ${failures} failure${failures === 1 ? "" : "s"}`);
+console.log(
+  `${failures ? "✗" : "✓"} copy-gate patterns: ${checks} controls, ${failures} failure${failures === 1 ? "" : "s"}`,
+);
 process.exit(failures ? 1 : 0);

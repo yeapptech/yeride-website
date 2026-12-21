@@ -7,13 +7,15 @@ This document describes how to contribute to the YeRide website.
 ### Getting Started
 
 1. **Clone the repository**
+
    ```bash
    git clone https://github.com/yeapptech/yeride-website.git
    cd yeride-website
    ```
 
-2. **Install dependencies** — on **Node 22.6 or later**, not 20.x
+2. **Install dependencies** — on **Node 22.22.3 or later** (or 24.16 or later), not 20.x
    ([why](./getting-started.md#prerequisites))
+
    ```bash
    npm install
    ```
@@ -38,6 +40,7 @@ This document describes how to contribute to the YeRide website.
 ### Making Changes
 
 1. **Create a feature branch**
+
    ```bash
    git checkout -b feature/your-feature-name
    ```
@@ -47,6 +50,7 @@ This document describes how to contribute to the YeRide website.
    - Test your changes locally
 
 3. **Commit your changes**
+
    ```bash
    git add .
    git commit -m "feat: add new feature description"
@@ -61,13 +65,13 @@ This document describes how to contribute to the YeRide website.
 
 Use descriptive branch names with prefixes:
 
-| Prefix | Purpose | Example |
-|--------|---------|---------|
-| `feature/` | New features | `feature/add-testimonials` |
-| `fix/` | Bug fixes | `fix/mobile-menu-toggle` |
-| `docs/` | Documentation | `docs/update-readme` |
+| Prefix      | Purpose          | Example                    |
+| ----------- | ---------------- | -------------------------- |
+| `feature/`  | New features     | `feature/add-testimonials` |
+| `fix/`      | Bug fixes        | `fix/mobile-menu-toggle`   |
+| `docs/`     | Documentation    | `docs/update-readme`       |
 | `refactor/` | Code refactoring | `refactor/simplify-header` |
-| `style/` | Styling changes | `style/update-colors` |
+| `style/`    | Styling changes  | `style/update-colors`      |
 
 ## Commit Messages
 
@@ -81,15 +85,15 @@ Follow the [Conventional Commits](https://www.conventionalcommits.org/) specific
 
 ### Types
 
-| Type | Description |
-|------|-------------|
-| `feat` | New feature |
-| `fix` | Bug fix |
-| `docs` | Documentation changes |
-| `style` | Code style changes (formatting, etc.) |
-| `refactor` | Code refactoring |
-| `test` | Adding or updating tests |
-| `chore` | Maintenance tasks |
+| Type       | Description                           |
+| ---------- | ------------------------------------- |
+| `feat`     | New feature                           |
+| `fix`      | Bug fix                               |
+| `docs`     | Documentation changes                 |
+| `style`    | Code style changes (formatting, etc.) |
+| `refactor` | Code refactoring                      |
+| `test`     | Adding or updating tests              |
+| `chore`    | Maintenance tasks                     |
 
 ### Examples
 
@@ -175,15 +179,19 @@ const items: any[] = [];
 
 ```html
 <!-- Good: Organized by category -->
-<div class="
+<div
+  class="
   flex items-center justify-between
   p-4 mb-6
   bg-white rounded-lg shadow-md
   hover:shadow-lg transition-shadow
-">
-
-<!-- Avoid: Random order -->
-<div class="p-4 flex shadow-md bg-white hover:shadow-lg mb-6 items-center rounded-lg justify-between transition-shadow">
+"
+>
+  <!-- Avoid: Random order -->
+  <div
+    class="p-4 flex shadow-md bg-white hover:shadow-lg mb-6 items-center rounded-lg justify-between transition-shadow"
+  ></div>
+</div>
 ```
 
 ### File Organization
@@ -191,7 +199,7 @@ const items: any[] = [];
 The tree, annotated, is in [Architecture](./architecture.md#directory-structure) and is
 not repeated here.
 
-What it will not tell you outright is the *shape*: it is flat on purpose. There is no
+What it will not tell you outright is the _shape_: it is flat on purpose. There is no
 `ui/` or `features/` split under `components/`, and no `data/`, `styles/` or `utils/`
 at all. A route is one thin page file plus one component holding the whole body, with
 its copy in `src/i18n/`. Follow that when adding anything.
@@ -200,7 +208,7 @@ its copy in `src/i18n/`. Follow that when adding anything.
 
 ### Before Submitting
 
-- [ ] The gates pass (`npm run checks`) — this is exactly what CI runs on a pull request
+- [ ] `npm run verify` passes — this is exactly what the required `verify` check runs on a pull request
 - [ ] Code builds without errors (`npm run build`, which needs a filled-in `.env`)
 - [ ] TypeScript checks pass (`npx astro check`)
 - [ ] Any new or changed copy is in `src/i18n/` and written into `docs/copy-map.md`
@@ -215,21 +223,26 @@ When creating a pull request, include:
 
 ```markdown
 ## Description
+
 Brief description of changes
 
 ## Type of Change
+
 - [ ] New feature
 - [ ] Bug fix
 - [ ] Documentation
 - [ ] Refactoring
 
 ## Testing
+
 How were these changes tested?
 
 ## Screenshots (if applicable)
+
 Add screenshots for UI changes
 
 ## Checklist
+
 - [ ] Code follows style guidelines
 - [ ] Self-reviewed code
 - [ ] Documentation updated

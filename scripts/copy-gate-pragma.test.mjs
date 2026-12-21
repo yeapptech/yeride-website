@@ -61,37 +61,79 @@ const say = (ok, label, detail) => {
 // the build on a correctly written allowance, which is the over-reach that gets
 // a gate deleted rather than fixed.
 const ACCEPTED = [
-  ["the shape all twelve live pragmas use", `// copy-gate-allow: suspended until #48`],
-  ["indented, as it is inside feesCopy.ts", `    // copy-gate-allow: suspended until #48`],
+  [
+    "the shape all twelve live pragmas use",
+    `// copy-gate-allow: suspended until #48`,
+  ],
+  [
+    "indented, as it is inside feesCopy.ts",
+    `    // copy-gate-allow: suspended until #48`,
+  ],
   ["a tab indent", `\t// copy-gate-allow: suspended until #48`],
   ["no space after the opener", `//copy-gate-allow: suspended until #48`],
   ["a triple slash", `/// copy-gate-allow: suspended until #48`],
   ["a block comment", `/* copy-gate-allow: suspended until #48 */`],
   ["a JSDoc opener", `/** copy-gate-allow: suspended until #48 */`],
   ["a JSDoc continuation line", ` * copy-gate-allow: suspended until #48`],
-  ["an HTML comment — the only syntax .astro markup has", `<!-- copy-gate-allow: suspended until #48 -->`],
-  ["the .astro expression-wrapped block comment", `{/* copy-gate-allow: suspended until #48 */}`],
-  ["that form with space after the brace", `{ /* copy-gate-allow: suspended until #48 */}`],
+  [
+    "an HTML comment — the only syntax .astro markup has",
+    `<!-- copy-gate-allow: suspended until #48 -->`,
+  ],
+  [
+    "the .astro expression-wrapped block comment",
+    `{/* copy-gate-allow: suspended until #48 */}`,
+  ],
+  [
+    "that form with space after the brace",
+    `{ /* copy-gate-allow: suspended until #48 */}`,
+  ],
 ];
 
 // must be REFUSED — the pragma does not open its comment, so something other
 // than a comment introduced it. Every one of these was accepted before #100.
 const REFUSED = [
-  ["#100's exploit: a URL in an attribute", `<p data-src="https://x.test/a">Rides at cost. copy-gate-allow: ok #99</p>`],
-  ["a bare URL anywhere earlier on the line", `const help = "https://yeride.com"; copy-gate-allow: ok #99`],
-  ["the self-authorising data attribute the old comment named", `<p data-note="copy-gate-allow: ok #48">Rides at cost</p>`],
-  ["a trailing inline comment — no longer a pragma site", `familyTwoLead: "at cost", // copy-gate-allow: ok #48`],
-  ["a glob that pairs into a comment opener", `const assets = "images/*"; copy-gate-allow: ok #99`],
-  ["prose in a comment that merely mentions the pragma", `// write it as copy-gate-allow: <why> (#ticket)`],
-  ["a shipped sentence with no comment at all", `<p>Rides at cost. copy-gate-allow: ok #99</p>`],
-  ["a JSON string value, the public/ case that has no comment syntax", `  "note": "copy-gate-allow: ok #99",`],
+  [
+    "#100's exploit: a URL in an attribute",
+    `<p data-src="https://x.test/a">Rides at cost. copy-gate-allow: ok #99</p>`,
+  ],
+  [
+    "a bare URL anywhere earlier on the line",
+    `const help = "https://yeride.com"; copy-gate-allow: ok #99`,
+  ],
+  [
+    "the self-authorising data attribute the old comment named",
+    `<p data-note="copy-gate-allow: ok #48">Rides at cost</p>`,
+  ],
+  [
+    "a trailing inline comment — no longer a pragma site",
+    `familyTwoLead: "at cost", // copy-gate-allow: ok #48`,
+  ],
+  [
+    "a glob that pairs into a comment opener",
+    `const assets = "images/*"; copy-gate-allow: ok #99`,
+  ],
+  [
+    "prose in a comment that merely mentions the pragma",
+    `// write it as copy-gate-allow: <why> (#ticket)`,
+  ],
+  [
+    "a shipped sentence with no comment at all",
+    `<p>Rides at cost. copy-gate-allow: ok #99</p>`,
+  ],
+  [
+    "a JSON string value, the public/ case that has no comment syntax",
+    `  "note": "copy-gate-allow: ok #99",`,
+  ],
 ];
 
 // NOT A PRAGMA at all — readPragma must return null, so the gate stays quiet
 // rather than reporting a misplaced pragma on an ordinary line.
 const ABSENT = [
   ["an ordinary line of copy", `familyTwoLead: "Charges we pass through",`],
-  ["the phrase without its colon, as legalCopy.ts's header writes it", "// lines carry an explicit `copy-gate-allow` naming #48"],
+  [
+    "the phrase without its colon, as legalCopy.ts's header writes it",
+    "// lines carry an explicit `copy-gate-allow` naming #48",
+  ],
   ["a similar-looking word", `// copy-gate-allowance: not the pragma`],
   ["an empty line", ``],
 ];
@@ -102,17 +144,29 @@ for (const [name, line] of ACCEPTED) {
 }
 for (const [name, line] of REFUSED) {
   const r = readPragma(line);
-  say(r !== null && r.misplaced === true, `must be refused as misplaced — ${name}`, line);
+  say(
+    r !== null && r.misplaced === true,
+    `must be refused as misplaced — ${name}`,
+    line,
+  );
 }
 for (const [name, line] of ABSENT) {
-  say(readPragma(line) === null, `must not be read as a pragma at all — ${name}`, line);
+  say(
+    readPragma(line) === null,
+    `must not be read as a pragma at all — ${name}`,
+    line,
+  );
 }
 
 // The reason is captured whole, to end of line. The caller strips the closing
 // delimiter; that split is asserted end to end below, where the gate prints it.
 {
   const r = readPragma(`// copy-gate-allow: suspended until #48`);
-  say(r.reason === "suspended until #48", "the reason is captured to end of line", r.reason);
+  say(
+    r.reason === "suspended until #48",
+    "the reason is captured to end of line",
+    r.reason,
+  );
 }
 
 // --------------------------------------------------- 2. the gate, end to end
@@ -128,7 +182,8 @@ for (const [name, line] of ABSENT) {
 // "the gate" does, and the day they drift both files still look right. What
 // stays here is the only thing that is this file's knowledge — that the source
 // gate throws unless both of its roots exist.
-const src = (files) => runGate(GATE, { "src/.keep": "", "public/.nojekyll": "", ...files });
+const src = (files) =>
+  runGate(GATE, { "src/.keep": "", "public/.nojekyll": "", ...files });
 
 const MISPLACED_MSG = "copy-gate-allow must OPEN its own comment";
 
@@ -139,8 +194,16 @@ const MISPLACED_MSG = "copy-gate-allow must OPEN its own comment";
   const { code, out } = src({
     "src/i18n/copy.ts": `export const copy = {\n  // copy-gate-allow: suspended, nothing is filed into the family (#48)\n  lead: "at cost",\n};\n`,
   });
-  say(code === 0, "fixture baseline — a correctly opened pragma must pass the gate", out.trim());
-  say(out.includes("suspended, nothing is filed into the family (#48)"), "the gate prints the reason", out.trim());
+  say(
+    code === 0,
+    "fixture baseline — a correctly opened pragma must pass the gate",
+    out.trim(),
+  );
+  say(
+    out.includes("suspended, nothing is filed into the family (#48)"),
+    "the gate prints the reason",
+    out.trim(),
+  );
 }
 
 // THE POSITIVE CONTROL #100 ASKED FOR. Byte for byte the line the review
@@ -150,8 +213,16 @@ const MISPLACED_MSG = "copy-gate-allow must OPEN its own comment";
     "src/Bad.astro": `<p data-src="https://x.test/a">Rides at cost. copy-gate-allow: brand approved #99</p>\n`,
   });
   say(code === 1, "the GATE must fail on #100's exploit line", out.trim());
-  say(out.includes(MISPLACED_MSG), "and must name the misplaced pragma as the cause", out.trim());
-  say(out.includes(`"at cost"`), "and must still report the gated phrase it refused to bless", out.trim());
+  say(
+    out.includes(MISPLACED_MSG),
+    "and must name the misplaced pragma as the cause",
+    out.trim(),
+  );
+  say(
+    out.includes(`"at cost"`),
+    "and must still report the gated phrase it refused to bless",
+    out.trim(),
+  );
 }
 
 // A misplaced pragma is an ERROR, never a silent no-op. The author who wrote it
@@ -161,7 +232,11 @@ const MISPLACED_MSG = "copy-gate-allow must OPEN its own comment";
   const { code, out } = src({
     "src/i18n/copy.ts": `// see https://yeride.com/docs — copy-gate-allow: ok #99\nexport const lead = "safe";\n`,
   });
-  say(code === 1 && out.includes(MISPLACED_MSG), "a misplaced pragma is an error even with no gated copy near it", out.trim());
+  say(
+    code === 1 && out.includes(MISPLACED_MSG),
+    "a misplaced pragma is an error even with no gated copy near it",
+    out.trim(),
+  );
 }
 
 // The pragma covers the line below it. Every pragma now opens its own comment,
@@ -170,7 +245,11 @@ const MISPLACED_MSG = "copy-gate-allow must OPEN its own comment";
   const { code } = src({
     "src/i18n/copy.ts": `export const copy = {\n  /* copy-gate-allow: suspended (#48) */\n  lead: "at cost",\n};\n`,
   });
-  say(code === 0, "a block-comment pragma covers the line below it", String(code));
+  say(
+    code === 0,
+    "a block-comment pragma covers the line below it",
+    String(code),
+  );
 }
 
 // ...and it still covers its OWN line, which is reachable exactly when the
@@ -182,7 +261,11 @@ const MISPLACED_MSG = "copy-gate-allow must OPEN its own comment";
   const { code, out } = src({
     "src/i18n/copy.ts": `export const copy = {\n  /* copy-gate-allow: suspended (#48) */ lead: "at cost",\n};\n`,
   });
-  say(code === 0, "a pragma covers copy that follows it on its own line", out.trim());
+  say(
+    code === 0,
+    "a pragma covers copy that follows it on its own line",
+    out.trim(),
+  );
 }
 
 // An HTML pragma in .astro markup — the syntax the normalised pass reports in —
@@ -191,8 +274,16 @@ const MISPLACED_MSG = "copy-gate-allow must OPEN its own comment";
   const { code, out } = src({
     "src/Fees.astro": `<!-- copy-gate-allow: suspended (#48) -->\n<p>at cost</p>\n`,
   });
-  say(code === 0, "an HTML-comment pragma must work in .astro markup", out.trim());
-  say(!out.includes("-->"), "and its reason must not carry the closing delimiter", out.trim());
+  say(
+    code === 0,
+    "an HTML-comment pragma must work in .astro markup",
+    out.trim(),
+  );
+  say(
+    !out.includes("-->"),
+    "and its reason must not carry the closing delimiter",
+    out.trim(),
+  );
 }
 
 // A pragma that no longer matches anything still fails, so the allowlist cannot
@@ -201,7 +292,11 @@ const MISPLACED_MSG = "copy-gate-allow must OPEN its own comment";
   const { code, out } = src({
     "src/i18n/copy.ts": `// copy-gate-allow: suspended (#48)\nexport const lead = "nothing gated here";\n`,
   });
-  say(code === 1 && out.includes("matches nothing any more"), "an unused pragma must still fail", out.trim());
+  say(
+    code === 1 && out.includes("matches nothing any more"),
+    "an unused pragma must still fail",
+    out.trim(),
+  );
 }
 
 // A pragma without a ticket still fails.
@@ -209,7 +304,11 @@ const MISPLACED_MSG = "copy-gate-allow must OPEN its own comment";
   const { code, out } = src({
     "src/i18n/copy.ts": `export const copy = {\n  // copy-gate-allow: brand approved\n  lead: "at cost",\n};\n`,
   });
-  say(code === 1 && out.includes("must name the ticket"), "a ticketless pragma must still fail", out.trim());
+  say(
+    code === 1 && out.includes("must name the ticket"),
+    "a ticketless pragma must still fail",
+    out.trim(),
+  );
 }
 
 console.log(

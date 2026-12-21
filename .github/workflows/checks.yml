@@ -1,3 +1,11 @@
+# SUPERSEDED by verify.yml (yeapptech/yeride-mobile#3659), which runs `npm ci`,
+# astro check, ESLint, Prettier, `npm run checks`, astro build and the dist copy
+# gate on every pull request. What this job still adds is a run with nothing
+# installed and the `push` trigger below. Where the notes below say this job is
+# the only PR-time layer, or that nothing builds before main, they describe the
+# repo before verify.yml. yeapptech/yeride-website#133 deletes this file once
+# `verify` is the required check.
+#
 # The dependency-free build gates, run on every pull request AND on every push
 # outside main.
 #

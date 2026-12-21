@@ -32,7 +32,7 @@ colour; the adjacent colour here is the card ground `#FBF8F3` (`bg-paper`).
 Two things had to be established from documentation:
 
 - **A.** Is the boundary reachable from outside the shadow root, and is the mechanism a
-  *documented contract* or merely something observable in today's shipped DOM?
+  _documented contract_ or merely something observable in today's shipped DOM?
 - **B.** Does Google publish the drawn value, and does Google publish any accessibility
   or contrast conformance claim for this element?
 
@@ -44,13 +44,13 @@ Two things had to be established from documentation:
 > the appearance of the component is **determined by the user agent and not modified by
 > the author**; …
 
-— W3C, *Web Content Accessibility Guidelines (WCAG) 2.2*, SC 1.4.11 Non-text Contrast,
+— W3C, _Web Content Accessibility Guidelines (WCAG) 2.2_, SC 1.4.11 Non-text Contrast,
 <https://www.w3.org/TR/WCAG22/#non-text-contrast>
 
 **Neither exception applies, and since the whole finding rests on that, it is argued rather
 than asserted.**
 
-*"Determined by the user agent and not modified by the author."* The exception covers a
+_"Determined by the user agent and not modified by the author."_ The exception covers a
 control the browser draws for itself — an unstyled native `<input>`, whose appearance the
 author never touched. This element is out of it on the **first** clause alone: the boundary
 is painted by **Google's script**, which is author-supplied third-party content shipped by
@@ -60,11 +60,11 @@ controllable — C5 demonstrates it — so the rationale does not reach either.
 
 An earlier draft added a second reason, that this repo already modifies the element by
 setting `color-scheme` and `placeholder`. That is **dropped as unsound**: the test asks
-whether the appearance is *determined by the UA*, and having styled some other property of
+whether the appearance is _determined by the UA_, and having styled some other property of
 the element does not bear on it. One correct reason is worth more than two where the second
 argues against the first.
 
-*"Inactive components."* A disabled control is exempt. These fields are enabled and are the
+_"Inactive components."_ A disabled control is exempt. These fields are enabled and are the
 page's primary input — a rider cannot get an estimate without typing into them. The leg does
 not apply on its face.
 
@@ -190,7 +190,7 @@ Also documented, same reference section — **Slots**: `clear-icon`, `input-icon
 `prediction-item-icon` (`input-icon` and `clear-icon` added in 3.65.1c, 20 May 2026).
 
 **Contract vs. observable — the distinction #117 asks for.** These parts are enumerated in
-Google's own API reference *and* announced individually in the changelog as additions. That
+Google's own API reference _and_ announced individually in the changelog as additions. That
 is the strongest form of contract Google gives for any of this element's surface. It is
 weaker than a versioned semver promise: nothing in Google's docs states a deprecation policy
 for a shadow part, and the channel this site loads is explicitly allowed to introduce
@@ -245,7 +245,7 @@ It is observable only at runtime.**
 
 Searched and came up empty:
 
-- the `PlaceAutocompleteElement` reference section — documents `border` as an *override*
+- the `PlaceAutocompleteElement` reference section — documents `border` as an _override_
   ("Overrides the border of the element") and never states the default value
   (<https://developers.google.com/maps/documentation/javascript/reference/places-widget>);
 - the custom-styling page — no autocomplete column at all, and no default hex values for
@@ -254,7 +254,7 @@ Searched and came up empty:
   (<https://developers.google.com/maps/documentation/javascript/place-autocomplete-new>);
 - the customization tool — Details elements only.
 
-The docs *do* publish defaults for some neighbouring things, which is what makes the
+The docs _do_ publish defaults for some neighbouring things, which is what makes the
 omission legible rather than an oversight in the search: the reference states
 `prediction-item-main-text` "is colored black" by default and additional text "is colored
 gray by default", and states `color-scheme` "Defaults to `color-scheme: light dark`". It
@@ -329,7 +329,7 @@ This matters and is easy to get backwards.
 - **`PlaceAutocompleteElement` (`<gmp-place-autocomplete>`) — what this repo uses.**
   Documented under "Place Autocomplete", not under "Places UI Kit". Neither its guide page
   nor its reference section carries any pre-GA, Experimental, Preview or beta banner (the
-  same reference page *does* label other things, e.g. the nav lists "Address Validation
+  same reference page _does_ label other things, e.g. the nav lists "Address Validation
   (beta)"). It reached the stable channel on **3.60.7b, 3 April 2025**: "The Place
   Autocomplete Widget is now available in the weekly channel."
   (<https://developers.google.com/maps/documentation/javascript/releases>). Its earlier
@@ -347,7 +347,7 @@ This matters and is easy to get backwards.
   it reached the weekly channel at 3.61.10d).
 
 So: the element this site ships is the GA one. Any statement that "the autocomplete is
-pre-GA" is about the *other* element.
+pre-GA" is about the _other_ element.
 
 **The stability guarantee, stated plainly.** There is no per-element DOM/styling stability
 promise anywhere in these docs. What exists is the channel policy, quoted once under "What
@@ -370,13 +370,13 @@ through the live DOM and confirmed by screenshot, not computed from the source.
 
 The `gmp-place-autocomplete` host computes to:
 
-| Property | Value |
-|---|---|
-| `border-top-width` | `0px` |
+| Property           | Value                                                                 |
+| ------------------ | --------------------------------------------------------------------- |
+| `border-top-width` | `0px`                                                                 |
 | `border-top-color` | `rgb(229, 231, 235)` (Tailwind preflight's default; inert at 0 width) |
-| `background-color` | `rgb(255, 255, 255)` — `#FFFFFF` |
-| `border-radius` | `3px` |
-| `box-shadow` | `none` |
+| `background-color` | `rgb(255, 255, 255)` — `#FFFFFF`                                      |
+| `border-radius`    | `3px`                                                                 |
+| `box-shadow`       | `none`                                                                |
 
 The nearest painting ancestor is `form.mt-8 … bg-paper …` at `rgb(251, 248, 243)` —
 `#FBF8F3`, confirming the ground the issue assumed.
@@ -401,7 +401,7 @@ own-markup case was `border-ink/20` at 1.50:1.
 `document.querySelector('gmp-place-autocomplete').shadowRoot` is **`null`** after the
 element has fully initialised (polled for 20s). The root is closed, so **no JavaScript in
 this repo can pierce it** — neither to measure the internals nor to restyle them. Everything
-in section A's contract is therefore not merely the *documented* route but the *only* route.
+in section A's contract is therefore not merely the _documented_ route but the _only_ route.
 
 **This is a re-confirmation, not a discovery, and the repo said so first.**
 `dressAutocomplete`'s own doc comment in `src/components/FareEstimatePage.astro` already
@@ -411,7 +411,7 @@ measurement did not have to rediscover: nothing inside can be selected, and a `<
 cannot bind to it, a custom element not being labelable. Cited rather than restated, since a
 doc that restates an asserted file drifts from it.
 
-This also means C1's values are host-level facts. What Google draws *inside* the closed root
+This also means C1's values are host-level facts. What Google draws _inside_ the closed root
 cannot be read at all; what can be established is that nothing it draws produces a visible
 boundary beyond the white fill, which the screenshot confirms.
 
@@ -447,7 +447,7 @@ guessable name.** Thirteen plausible guesses — the container-ish `input-contai
 `container`, `widget`, `field`, `root`, `wrapper`, `main`, `box`, `form`, and the
 field-ish `textfield`, `text-input`, `search`, `icon` — all matched nothing, which is a real
 negative result about
-the *shape of the surface*, and is the claim C6 and the summary table rest on. It is not a
+the _shape of the surface_, and is the claim C6 and the summary table rest on. It is not a
 confirmation of Google's list.
 
 The probe does settle open question 3 below on the merits: `::part(input)` matches the
@@ -464,19 +464,19 @@ around an inner one. (There is nothing for it to double, per C1.)
 
 The measured result is exactly the repo's own non-text step from #115:
 
-| Boundary | Ratio | Clears 3:1 |
-|---|---|---|
+| Boundary                                  | Ratio                         | Clears 3:1       |
+| ----------------------------------------- | ----------------------------- | ---------------- |
 | `border-ink/60` on the field's white fill | **4.24:1** (4.25 — see below) | yes, comfortably |
-| `border-ink/60` on the `bg-paper` card | **4.16:1** | yes, comfortably |
+| `border-ink/60` on the `bg-paper` card    | **4.16:1**                    | yes, comfortably |
 
 **The second decimal here is a convention, not a measurement, and the load-bearing claim
 is the inequality.** `border-ink/60` on `#FFFFFF` is **4.2443** if the composite is rounded
 to integer channels before luminance, and **4.2517** if it is carried continuously — 4.24
 against 4.25. This gate rounds (`check-contrast.mjs`, in `composite`), so quoting 4.24
-reproduces *the gate's own convention*; it is **not** an independent confirmation of #115's
+reproduces _the gate's own convention_; it is **not** an independent confirmation of #115's
 published figure, and an earlier draft of this note wrongly claimed it as one. This is
-CLAUDE.md's `border-paper/30` lesson in a second place: *the load-bearing claim is the
-inequality*. Both grounds clear 3:1 under either convention, by ~1.2 **of ratio** (4.24 − 3.0
+CLAUDE.md's `border-paper/30` lesson in a second place: _the load-bearing claim is the
+inequality_. Both grounds clear 3:1 under either convention, by ~1.2 **of ratio** (4.24 − 3.0
 = 1.24; 4.16 − 3.0 = 1.16), so nothing here turns on the digit. (`1.06` and `4.16` are stable
 either way.)
 
@@ -486,20 +486,20 @@ Rendered, it is visually indistinguishable from the pre-registration form's inpu
 
 All three of #117's "why it is not obvious" points move:
 
-1. *"It may already pass."* It does not — 1.06:1, and for a different reason than expected.
-2. *"Reachability is a second question with its own cost."* The cost is low. Google documents
+1. _"It may already pass."_ It does not — 1.06:1, and for a different reason than expected.
+2. _"Reachability is a second question with its own cost."_ The cost is low. Google documents
    the host `border` override (A1) and the runtime confirms it works (C5). No shadow parts,
    no wrapper element, no coupling to Google's internal DOM — the same category of move as
    the `color-scheme: light` line already in `dressAutocomplete`.
-3. *"It is not obviously this map's problem."* This weakens, but **only on ownership, and
+3. _"It is not obviously this map's problem."_ This weakens, but **only on ownership, and
    not on enforceability** — and an earlier draft of this note overstated it in exactly the
    way #117 anticipated. What is true: the boundary would be drawn on the **host element,
    which is this repo's own markup** in the light DOM, not on a vendored internal. That is a
    different class from the dist copy gate's "vendored files this repo does not author", so
-   the *fix* is unambiguously this repo's to make.
+   the _fix_ is unambiguously this repo's to make.
 
    What is **not** true is that this brings the element within reach of
-   `check-contrast.mjs` rule 4. #117 says the gate is silent here *"by construction"*, and
+   `check-contrast.mjs` rule 4. #117 says the gate is silent here _"by construction"_, and
    on inspection that is right three times over, not once:
 
    - `INTERACTIVE` is `/^<[ \t]*(?:input|select|textarea|button|a)(?=[\s/>])/i` — a
@@ -524,7 +524,7 @@ is of 3.65.12f and should be re-taken after the roll.**
 
 ### C7. Disposition — the outcome #117 named
 
-#117 says plainly: *"Ruling it out of scope is a legitimate outcome of this ticket."* So this
+#117 says plainly: _"Ruling it out of scope is a legitimate outcome of this ticket."_ So this
 note owes a disposition rather than a shrug. **Recommendation: in scope, as a fix; out of
 scope, as gate coverage.** The two halves come apart, and #117's own framing conflates them:
 
@@ -545,24 +545,24 @@ argue with rather than an open question to re-derive.
 
 ## Documented vs. merely observable — the summary the issue asked for
 
-| Thing | Status |
-|---|---|
-| `border` on the `gmp-place-autocomplete` host overrides the field's border | **Documented contract** — reference CSS Properties list + changelog 3.61.9a |
-| `border-radius`, `background-color`, `color`, the six font properties | **Documented contract** — same list |
-| `color-scheme` as a theming input, default `light dark` | **Documented contract** — reference + custom-styling page + changelog 3.61.9a |
-| `::part(input)` and the nine other named parts (ten in total) | **Documented contract** — reference Parts list, each announced in the changelog |
-| `--gmp-mat-*` custom properties (incl. `--gmp-mat-color-outline-decorative`) | **Not applicable to autocomplete** — the custom-styling table's only columns are Details Compact and Details |
-| The default light-scheme border colour and width Google draws | **Undocumented.** Measured at runtime (C1): there is **no border** — `0px`, on a `#FFFFFF` fill |
-| The resulting boundary against `bg-paper` | **1.06:1** — fails SC 1.4.11's 3:1 (C2) |
-| The shadow root's openness | **Closed** — `shadowRoot` is `null`; no JS can pierce it (C3) |
-| Any WCAG / SC 1.4.11 / contrast-ratio claim for this element | **Does not exist** in Google's docs, changelog or blog |
-| DOM/shadow-DOM stability guarantee for the element | **None per-element.** Only the channel policy, which permits backwards-incompatible changes at each version roll of the **weekly** channel this repo rides |
+| Thing                                                                        | Status                                                                                                                                                     |
+| ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `border` on the `gmp-place-autocomplete` host overrides the field's border   | **Documented contract** — reference CSS Properties list + changelog 3.61.9a                                                                                |
+| `border-radius`, `background-color`, `color`, the six font properties        | **Documented contract** — same list                                                                                                                        |
+| `color-scheme` as a theming input, default `light dark`                      | **Documented contract** — reference + custom-styling page + changelog 3.61.9a                                                                              |
+| `::part(input)` and the nine other named parts (ten in total)                | **Documented contract** — reference Parts list, each announced in the changelog                                                                            |
+| `--gmp-mat-*` custom properties (incl. `--gmp-mat-color-outline-decorative`) | **Not applicable to autocomplete** — the custom-styling table's only columns are Details Compact and Details                                               |
+| The default light-scheme border colour and width Google draws                | **Undocumented.** Measured at runtime (C1): there is **no border** — `0px`, on a `#FFFFFF` fill                                                            |
+| The resulting boundary against `bg-paper`                                    | **1.06:1** — fails SC 1.4.11's 3:1 (C2)                                                                                                                    |
+| The shadow root's openness                                                   | **Closed** — `shadowRoot` is `null`; no JS can pierce it (C3)                                                                                              |
+| Any WCAG / SC 1.4.11 / contrast-ratio claim for this element                 | **Does not exist** in Google's docs, changelog or blog                                                                                                     |
+| DOM/shadow-DOM stability guarantee for the element                           | **None per-element.** Only the channel policy, which permits backwards-incompatible changes at each version roll of the **weekly** channel this repo rides |
 
 The practical consequence for #117: **the fix does not require reaching into shadow DOM.**
 A `border` declaration on the host element is Google's documented override, so a brand-token
 border that clears 3:1 on `bg-paper` can be set from this repo's own CSS with a supported
 mechanism — the same category of move as the existing `color-scheme: light`. Whether it is
-*needed* is not answerable from the documentation, which gives no default; **C2 answers it
+_needed_ is not answerable from the documentation, which gives no default; **C2 answers it
 from the browser — it is needed, at 1.06:1 against a required 3:1.**
 
 ---
@@ -570,21 +570,21 @@ from the browser — it is needed, at 1.06:1 against a required 3:1.**
 ## Open / unanswerable from documentation
 
 ~~1. **What Google actually draws.**~~ **Answered by C1** — nothing. `0px` border on a
-   `#FFFFFF` fill, giving 1.06:1 against the card.
+`#FFFFFF` fill, giving 1.06:1 against the card.
 
 ~~2. **Whether the host `border` declaration reaches the visible boundary, or paints a
-   second box around an inner one.**~~ **Answered by C5** — it reaches it, and draws a
-   single box. There is no inner border for it to double.
+second box around an inner one.**~~ **Answered by C5** — it reaches it, and draws a
+single box. There is no inner border for it to double.
 
 ~~3. **Whether `::part(input)` or the host `border` is the right lever.**~~ **Answered by
-   C4 for the boundary** — the host `border`. `::part(input)` matches the inner text input
-   only, inset and excluding the search icon, so it draws the wrong rectangle for the
-   component boundary. **Scoped to the boundary deliberately:** this does not rule the part
-   out for other surfaces, and the two compose (the part is the inner `<input>`, the host is
-   the outer box). Item 4 below is the likely case where the part is needed anyway.
+C4 for the boundary** — the host `border`. `::part(input)` matches the inner text input
+only, inset and excluding the search icon, so it draws the wrong rectangle for the
+component boundary. **Scoped to the boundary deliberately:** this does not rule the part
+out for other surfaces, and the two compose (the part is the inner `<input>`, the host is
+the outer box). Item 4 below is the likely case where the part is needed anyway.
 
 4. **Focus state.** `focus-ring` is a documented part but its default appearance and
-   contrast are unpublished. SC 1.4.11 covers component *states*; #115's precedent was to
+   contrast are unpublished. SC 1.4.11 covers component _states_; #115's precedent was to
    scope state variants out deliberately rather than silently. Flagged, not answered.
 5. **A Maps Platform VPAT.** See B2 — none was found from Google's own pages, and that is
    recorded as unresolved rather than as "none exists". Requesting one is the documented

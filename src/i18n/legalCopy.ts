@@ -62,7 +62,8 @@ export interface LegalDoc {
   governing: string;
 }
 
-const GOVERNING_EN = "The English version governs in the event of any conflict.";
+const GOVERNING_EN =
+  "The English version governs in the event of any conflict.";
 const GOVERNING_ES = "En caso de conflicto, prevalece la versión en inglés.";
 
 export const privacyCopy: Record<Lang, LegalDoc> = {

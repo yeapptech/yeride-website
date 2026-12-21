@@ -34,7 +34,8 @@
 
 // All three Firebase values feed one `initializeApp` call, so any one of them
 // missing has the same single consequence.
-const NO_CALLABLE = "the estimateFares callable cannot be reached, so no fare is ever quoted";
+const NO_CALLABLE =
+  "the estimateFares callable cannot be reached, so no fare is ever quoted";
 
 export const REQUIRED = [
   {
@@ -48,12 +49,15 @@ export const REQUIRED = [
     // have to describe an elimination that did not happen.
     // Returns nothing when the value is fine, a {problem, breaks} pair when not.
     shape: (v) =>
-      v.endsWith("/") ? undefined : {
-        problem: "must end with a trailing slash, because the form appends `v1/auth/register` to it",
-        breaks:
-          "the fetch ships, but `v1/auth/register` is concatenated straight onto this\n" +
-          "      value, so it builds a URL that never reaches the register endpoint",
-      },
+      v.endsWith("/")
+        ? undefined
+        : {
+            problem:
+              "must end with a trailing slash, because the form appends `v1/auth/register` to it",
+            breaks:
+              "the fetch ships, but `v1/auth/register` is concatenated straight onto this\n" +
+              "      value, so it builds a URL that never reaches the register endpoint",
+          },
   },
   {
     name: "PUBLIC_GOOGLE_MAPS_API_KEY",

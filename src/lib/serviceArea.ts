@@ -154,7 +154,9 @@ export function resolveServiceArea(
   if (!isPoint(pickup)) return { kind: "unknown" };
   if (!areas || areas.length === 0) return { kind: "unknown" };
 
-  const ordered = [...areas].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  const ordered = [...areas].sort((a, b) =>
+    a.id < b.id ? -1 : a.id > b.id ? 1 : 0,
+  );
 
   let everyAreaReadable = true;
   for (const area of ordered) {

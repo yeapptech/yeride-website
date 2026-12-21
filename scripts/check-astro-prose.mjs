@@ -116,17 +116,29 @@ for (const file of files) {
 }
 
 for (const p of unusedPragmas(pragmas)) {
-  errors.push(`${p.file}:${p.line}  astro-prose-allow matches nothing any more — delete it`);
+  errors.push(
+    `${p.file}:${p.line}  astro-prose-allow matches nothing any more — delete it`,
+  );
 }
 
 if (errors.length) {
   console.error(`✗ astro prose (${scanned} files)`);
   for (const e of errors) console.error(`  ${e}`);
-  console.error(`\n  Body copy belongs in src/i18n/, not in an .astro template.`);
-  console.error(`  Attributes and props are NOT covered — title and description stay in the`);
-  console.error(`  page files by #37's decision. To keep a text node that cannot move, put`);
-  console.error(`  "<!-- astro-prose-allow: <why> (#ticket) -->" on the line above it. The`);
-  console.error(`  pragma must OPEN its comment, and one that matches nothing fails (#100).`);
+  console.error(
+    `\n  Body copy belongs in src/i18n/, not in an .astro template.`,
+  );
+  console.error(
+    `  Attributes and props are NOT covered — title and description stay in the`,
+  );
+  console.error(
+    `  page files by #37's decision. To keep a text node that cannot move, put`,
+  );
+  console.error(
+    `  "<!-- astro-prose-allow: <why> (#ticket) -->" on the line above it. The`,
+  );
+  console.error(
+    `  pragma must OPEN its comment, and one that matches nothing fails (#100).`,
+  );
   process.exit(1);
 }
 

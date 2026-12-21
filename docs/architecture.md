@@ -4,13 +4,13 @@ This document describes the technical architecture of the YeRide website.
 
 ## Technology Stack
 
-| Technology | Purpose |
-|------------|---------|
-| [Astro](https://astro.build) 5.x | Static site generator |
-| [TypeScript](https://www.typescriptlang.org) 5.x | Type safety |
-| [Tailwind CSS](https://tailwindcss.com) 3.x | Utility-first styling |
-| [Firebase](https://firebase.google.com) 11.x | `firebase/functions` **only** — one callable, `estimateFares`. Auth and Firestore are not used |
-| `@yeapptech/yeride-brand` | The design system: Tailwind preset, tokens, marks. Private package; binding docs live in its repo |
+| Technology                                       | Purpose                                                                                           |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
+| [Astro](https://astro.build) 5.x                 | Static site generator                                                                             |
+| [TypeScript](https://www.typescriptlang.org) 5.x | Type safety                                                                                       |
+| [Tailwind CSS](https://tailwindcss.com) 3.x      | Utility-first styling                                                                             |
+| [Firebase](https://firebase.google.com) 11.x     | `firebase/functions` **only** — one callable, `estimateFares`. Auth and Firestore are not used    |
+| `@yeapptech/yeride-brand`                        | The design system: Tailwind preset, tokens, marks. Private package; binding docs live in its repo |
 
 ## Directory Structure
 
@@ -81,6 +81,8 @@ yeride-website/
 │   └── workflows/
 │       ├── checks.yml        # The control sets + gates 1-6, no deps. Every PR
 │                             # AND every push outside main (#104)
+│       ├── verify.yml        # npm run verify, every PR and push to main;
+│                             # byte copy of yeride-kit's template
 │       ├── deploy-all.yml    # Full chain + deploy, on main
 │       └── fee-label-drift.yml     # Daily fee-label check
 │
@@ -101,19 +103,19 @@ route, and **every route ships in both languages** — the `/es/` tree mirrors t
 English one with **English slugs** (`/fees` → `/es/fees`, never `/es/tarifas`).
 `scripts/check-route-parity.mjs` fails the build on a missing twin.
 
-| File | Route | ES twin |
-|------|-------|---------|
-| `src/pages/index.astro` | `/` | `/es/` |
-| `src/pages/drivers.astro` | `/drivers` | `/es/drivers` |
-| `src/pages/riders.astro` | `/riders` | `/es/riders` |
-| `src/pages/fees.astro` | `/fees` | `/es/fees` |
-| `src/pages/fare-estimate.astro` | `/fare-estimate` | `/es/fare-estimate` |
+| File                             | Route             | ES twin              |
+| -------------------------------- | ----------------- | -------------------- |
+| `src/pages/index.astro`          | `/`               | `/es/`               |
+| `src/pages/drivers.astro`        | `/drivers`        | `/es/drivers`        |
+| `src/pages/riders.astro`         | `/riders`         | `/es/riders`         |
+| `src/pages/fees.astro`           | `/fees`           | `/es/fees`           |
+| `src/pages/fare-estimate.astro`  | `/fare-estimate`  | `/es/fare-estimate`  |
 | `src/pages/privacy-policy.astro` | `/privacy-policy` | `/es/privacy-policy` |
-| `src/pages/terms.astro` | `/terms` | `/es/terms` |
-| `src/pages/contact.astro` | `/contact` | `/es/contact` |
-| `src/pages/about.astro` | `/about` | `/es/about` |
-| `src/pages/404.astro` | `/404` | **same file** |
-| `src/pages/redirect.astro` | `/redirect` | **same file** |
+| `src/pages/terms.astro`          | `/terms`          | `/es/terms`          |
+| `src/pages/contact.astro`        | `/contact`        | `/es/contact`        |
+| `src/pages/about.astro`          | `/about`          | `/es/about`          |
+| `src/pages/404.astro`            | `/404`            | **same file**        |
+| `src/pages/redirect.astro`       | `/redirect`       | **same file**        |
 
 `/404` and `/redirect` are the two exemptions. GitHub Pages answers every missing
 path with a single root `404.html`, so `/es/404` is unreachable; both pages ship
@@ -212,14 +214,14 @@ Tailwind takes its theme from the brand package's preset — this repo defines n
 colours or type scale of its own:
 
 ```javascript
-import brandPreset from '@yeapptech/yeride-brand/tailwind-preset';
+import brandPreset from "@yeapptech/yeride-brand/tailwind-preset";
 
 export default {
   presets: [brandPreset],
-  content: ['./src/**/*.{astro,html,js,jsx,md,mdx,svelte,ts,tsx,vue}'],
+  content: ["./src/**/*.{astro,html,js,jsx,md,mdx,svelte,ts,tsx,vue}"],
   theme: { extend: {} },
   plugins: [],
-}
+};
 ```
 
 `@yeapptech/yeride-brand` is on the **public npm registry** (since 1.1.0; the
@@ -251,7 +253,7 @@ Fee schedule       FeeSchedule → GET ${PUBLIC_FEE_SCHEDULE_URL}
 
 Two contracts are written into `src/lib/` and should be read before changing
 either page: `fareEstimate.ts` records why `ServiceEstimate` deliberately does
-**not** declare `appCharges`/`appChargesTotal` (they are the *driver's* cost in
+**not** declare `appCharges`/`appChargesTotal` (they are the _driver's_ cost in
 both payment flows, never the rider's), and `feeSchedule.ts` records that the
 site is **never a third evaluator** of the backend's charge expressions.
 
@@ -271,8 +273,7 @@ specifically breaks without it, is in CLAUDE.md and in the `breaks` strings in
 
 ## Build Process
 
-There is no test runner and no linter. **`npm run build` is the verification
-gate**, and it runs nine things in order — any one of them fails the build:
+There is no test runner. **`npm run build` is the deploy gate**, and it runs nine things in order — any one of them fails the build:
 
 1. **Route parity** (`check-route-parity.mjs`) — every route has its `/es/` twin.
 2. **Copy gate** (`check-copy-gate.mjs`) — gated and never-claimed strings
@@ -284,7 +285,7 @@ gate**, and it runs nine things in order — any one of them fails the build:
    `deploy-all.yml` writes exactly those names, each from its own same-named
    secret, truncating once (`>`) and appending after (`>>`). That step is the
    only thing that puts a value into the deploy's `.env`, and missing a line
-   there fails the deploy on `main` naming a *secret* that exists.
+   there fails the deploy on `main` naming a _secret_ that exists.
 5. **Astro prose gate** (`check-astro-prose.mjs`) — a text node in an `.astro`
    template must not contain prose; body copy comes from `src/i18n/` (#88).
    Attributes and props are deliberately not covered — per-page `title` and
@@ -317,6 +318,7 @@ gate**, and it runs nine things in order — any one of them fails the build:
    classes are applied at runtime rather than written in the template — see
    `docs/components.md` under `FareEstimatePage`. Like 1–5 it needs neither
    dependencies nor secrets.
+
 7. **Env check** (`check-env.mjs`) — all six `PUBLIC_*` present, non-empty and
    printable ASCII. Astro inlines them at build time, so an empty one becomes a
    falsy literal and Rollup deletes the branch that tested it.
@@ -325,9 +327,11 @@ gate**, and it runs nine things in order — any one of them fails the build:
    after `astro build`. This is the layer that measures the actual promise.
 
 Items 1–6 are dependency-free and run on every PR (`checks.yml`); 7–9 need
-`npm ci` and run on `main` (`deploy-all.yml`).
+`npm ci` and run on `main` (`deploy-all.yml`). `npm run verify` (`verify.yml`)
+also runs items 1–6, 8 and 9 on every PR, with ESLint and the Prettier check; its
+item 9 reads a build made without the secrets.
 
-A tenth gate, **`check-fee-labels.mjs`**, runs *outside* the build because it
+A tenth gate, **`check-fee-labels.mjs`**, runs _outside_ the build because it
 needs the network: it asks the live `getFeeSchedule` whether the site can name
 every charge, service-area and ride-tier id it publishes. It fails on drift and
 **skips** when it cannot ask. Deploy-time plus daily on a schedule.
@@ -339,19 +343,19 @@ Full detail for each is in CLAUDE.md.
 ### astro.config.mjs
 
 ```javascript
-import { defineConfig } from 'astro/config';
-import tailwind from '@astrojs/tailwind';
+import { defineConfig } from "astro/config";
+import tailwind from "@astrojs/tailwind";
 
 export default defineConfig({
   integrations: [tailwind()],
   // must match public/CNAME — canonical and hreflang URLs derive from it
-  site: 'https://www.yeride.com',
+  site: "https://www.yeride.com",
   // routes the MOBILE APP promises; see Routing above before touching these
   redirects: {
-    '/privacy': '/privacy-policy',
-    '/es/privacy': '/es/privacy-policy',
-    '/support': '/contact',
-    '/es/support': '/es/contact',
+    "/privacy": "/privacy-policy",
+    "/es/privacy": "/es/privacy-policy",
+    "/support": "/contact",
+    "/es/support": "/es/contact",
   },
 });
 ```

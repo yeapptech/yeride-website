@@ -157,19 +157,64 @@ const ALLOWED = [
   // statement has to ship. When #48 lands the current-position sentences become
   // false and must be rewritten — which is why the entries name it rather than
   // being deleted.
-  { file: "privacy-policy/index.html", text: "insurance", count: 1, why: "factual: a field the app collects (the vehicle's policy number), not a claim YeRide carries any — rewrite when #48 lands" },
-  { file: "es/privacy-policy/index.html", text: "póliza", count: 1, why: "factual: a field the app collects, not a claim YeRide carries any — rewrite when #48 lands" },
-  { file: "es/privacy-policy/index.html", text: "seguro", count: 1, why: "part of \"póliza de seguro\" — the same collected field — rewrite when #48 lands" },
-  { file: "terms/index.html", text: "insurance", count: 4, why: "terms §7: the driver's § 627.748(7) duty and the honest current position, not a claim YeRide carries any — rewrite when #48 lands" },
-  { file: "terms/index.html", text: "coverage", count: 1, why: "terms §7: § 627.748(8)(a)2's warning that a personal policy might provide none — rewrite when #48 lands" },
-  { file: "es/terms/index.html", text: "seguro", count: 4, why: "terms §7: the driver's § 627.748(7) duty and the honest current position, not a claim YeRide carries any — rewrite when #48 lands" },
-  { file: "es/terms/index.html", text: "póliza", count: 3, why: "terms §7: the same duty-and-current-position statement, ES — rewrite when #48 lands" },
-  { file: "es/terms/index.html", text: "cobertura", count: 1, why: "terms §7: § 627.748(8)(a)2's warning that a personal policy might provide none — rewrite when #48 lands" },
+  {
+    file: "privacy-policy/index.html",
+    text: "insurance",
+    count: 1,
+    why: "factual: a field the app collects (the vehicle's policy number), not a claim YeRide carries any — rewrite when #48 lands",
+  },
+  {
+    file: "es/privacy-policy/index.html",
+    text: "póliza",
+    count: 1,
+    why: "factual: a field the app collects, not a claim YeRide carries any — rewrite when #48 lands",
+  },
+  {
+    file: "es/privacy-policy/index.html",
+    text: "seguro",
+    count: 1,
+    why: 'part of "póliza de seguro" — the same collected field — rewrite when #48 lands',
+  },
+  {
+    file: "terms/index.html",
+    text: "insurance",
+    count: 4,
+    why: "terms §7: the driver's § 627.748(7) duty and the honest current position, not a claim YeRide carries any — rewrite when #48 lands",
+  },
+  {
+    file: "terms/index.html",
+    text: "coverage",
+    count: 1,
+    why: "terms §7: § 627.748(8)(a)2's warning that a personal policy might provide none — rewrite when #48 lands",
+  },
+  {
+    file: "es/terms/index.html",
+    text: "seguro",
+    count: 4,
+    why: "terms §7: the driver's § 627.748(7) duty and the honest current position, not a claim YeRide carries any — rewrite when #48 lands",
+  },
+  {
+    file: "es/terms/index.html",
+    text: "póliza",
+    count: 3,
+    why: "terms §7: the same duty-and-current-position statement, ES — rewrite when #48 lands",
+  },
+  {
+    file: "es/terms/index.html",
+    text: "cobertura",
+    count: 1,
+    why: "terms §7: § 627.748(8)(a)2's warning that a personal policy might provide none — rewrite when #48 lands",
+  },
 
   // An XML comment inside the brand lockup, describing why the typeface is fixed:
   // "Typeface locked by the brand-typography decision (issue #8)". Not copy, not
   // rendered, and not editable here — brand assets change in the brand repo.
-  { file: "_astro/yeride-lockup.svg", text: "locked", count: 1, why: "vendored: @yeapptech/yeride-brand — an XML comment in the lockup asset, not copy" },
+  {
+    file: "_astro/yeride-lockup.svg",
+    text: "locked",
+    count: 1,
+    why: "vendored: @yeapptech/yeride-brand — an XML comment in the lockup asset, not copy",
+  },
 ];
 
 const ISSUE_OR_VENDOR = /#\d+(?!\w)|^vendored:/;
@@ -208,7 +253,9 @@ try {
   everything = walk(ROOT);
 } catch {
   console.error(`✗ dist copy gate — no ${ROOT}/ to scan`);
-  console.error(`  This runs after "astro build". Run "npm run build", not this script alone.`);
+  console.error(
+    `  This runs after "astro build". Run "npm run build", not this script alone.`,
+  );
   process.exit(1);
 }
 
@@ -216,7 +263,9 @@ const files = everything.filter((p) => SCAN_EXT.test(p));
 const errors = [];
 const allowed = [];
 const unreadTypes = new Set(
-  everything.filter((p) => !SCAN_EXT.test(p) && !BINARY.test(p)).map(extensionOf),
+  everything
+    .filter((p) => !SCAN_EXT.test(p) && !BINARY.test(p))
+    .map(extensionOf),
 );
 
 // A Map, so two entries for the same file and string cannot both exist with only
@@ -225,7 +274,9 @@ const index = new Map();
 for (const [at, entry] of ALLOWED.entries()) {
   const id = `${entry.file}\u0000${entry.text.toLowerCase()}`;
   if (index.has(id)) {
-    errors.push(`ALLOWED has two entries for ${entry.file} "${entry.text}" — delete one`);
+    errors.push(
+      `ALLOWED has two entries for ${entry.file} "${entry.text}" — delete one`,
+    );
     continue;
   }
   index.set(id, { ...entry, at, used: false });
@@ -293,7 +344,10 @@ for (const path of files) {
   const permissions = permissionsIn(views, PATTERNS);
 
   const found = new Map();
-  for (const { at, text, view: name, span, offsets } of matchesIn(views, PATTERNS)) {
+  for (const { at, text, view: name, span, offsets } of matchesIn(
+    views,
+    PATTERNS,
+  )) {
     // Withdrawn per MATCH, before the counting — a permitted "no surge today" and
     // a bare "no surge" elsewhere in the same file are two occurrences, and only
     // one of them is excused. Judged on the bytes the match was read from rather
@@ -323,7 +377,9 @@ for (const path of files) {
           `re-read it, then update the entry in scripts/check-dist-copy-gate.mjs`,
       );
     } else if (!ISSUE_OR_VENDOR.test(entry.why)) {
-      errors.push(`${where} — the allowlist reason must name an issue, or start with "vendored:"`);
+      errors.push(
+        `${where} — the allowlist reason must name an issue, or start with "vendored:"`,
+      );
     } else {
       allowed.push(`${where} — ${entry.why}`);
     }
@@ -343,14 +399,24 @@ const notice = [...unreadTypes].sort();
 if (errors.length) {
   console.error(`✗ dist copy gate (${files.length} files)`);
   for (const e of errors) console.error(`  ${e}`);
-  for (const ext of notice) console.error(`  not read: ${ext} — add it to SCAN_EXT if it can carry copy`);
+  for (const ext of notice)
+    console.error(
+      `  not read: ${ext} — add it to SCAN_EXT if it can carry copy`,
+    );
   console.error(`\n  The list is docs/copy-map.md §5.`);
-  console.error(`  A source pragma cannot reach here — it is stripped by the build. A string that`);
-  console.error(`  has to ship without being a claim is blessed in this script's ALLOWED list,`);
-  console.error(`  keyed to the path above, with a reason naming the issue that retires it.`);
+  console.error(
+    `  A source pragma cannot reach here — it is stripped by the build. A string that`,
+  );
+  console.error(
+    `  has to ship without being a claim is blessed in this script's ALLOWED list,`,
+  );
+  console.error(
+    `  keyed to the path above, with a reason naming the issue that retires it.`,
+  );
   process.exit(1);
 }
 
 console.log(`✓ dist copy gate (${files.length} files)`);
 for (const a of allowed) console.log(`  allowed: ${a}`);
-for (const ext of notice) console.log(`  not read: ${ext} — add it to SCAN_EXT if it can carry copy`);
+for (const ext of notice)
+  console.log(`  not read: ${ext} — add it to SCAN_EXT if it can carry copy`);

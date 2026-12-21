@@ -106,5 +106,7 @@ export const metersToMiles = (meters: number) => meters / 1000 / KM_PER_MILE;
 
 /** `null`/`undefined` is a gap in the source document, not a zero. */
 export function usd(n: number | null | undefined): string | null {
-  return typeof n === "number" && Number.isFinite(n) ? `$${n.toFixed(2)}` : null;
+  return typeof n === "number" && Number.isFinite(n)
+    ? `$${n.toFixed(2)}`
+    : null;
 }

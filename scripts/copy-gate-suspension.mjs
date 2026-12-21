@@ -4,8 +4,10 @@
 //
 // #83's finding: the rule was written as /family:\s*"passthrough"/, which
 // enforces §3.4 against one of the three ways to write a string literal in
-// JavaScript. This repo has no linter and no Prettier config, so nothing
-// normalises quote style: a charge filed as `family: 'passthrough'` shipped
+// JavaScript. The repo had no linter and no Prettier config then, so nothing
+// normalised quote style. Prettier now rewrites quotes in .ts files
+// (yeapptech/yeride-mobile#3659) but skips .astro, and copy can be filed in
+// either, so the rule still reads every quote style: a charge filed as `family: 'passthrough'` shipped
 // §3.4's suspended family-2 heading, lead and insurance note on /fees — copy
 // claiming YeRide passes costs through at cost and carries insurance, neither
 // of which is true — off a green build, with every copy-gate-allow pragma still
