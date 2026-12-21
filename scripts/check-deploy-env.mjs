@@ -43,8 +43,8 @@
 //
 // WHY IT IS DEPENDENCY-FREE, AND WHAT THAT COSTS. `npm run checks` installs
 // nothing by design (#41), and that is precisely the rule that keeps this gate
-// useful — the drift it catches is introduced on a pull request, which has no
-// registry and no secrets. So this does NOT parse YAML. It anchors on the step
+// useful — it runs anywhere, with nothing installed and no secrets, and the
+// drift it catches is introduced on a pull request. So this does NOT parse YAML. It anchors on the step
 // by name, takes the block that follows, and reads the `echo` lines inside it.
 // What that buys, and it is not a consolation prize: inside a `run:` block a
 // leading `#` is a SHELL comment, so a commented-out echo genuinely does not

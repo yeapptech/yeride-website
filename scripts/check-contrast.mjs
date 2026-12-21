@@ -765,7 +765,7 @@ export function findBoundaries(source) {
 
 // ---------------------------------------------------------------------------
 // Rule 2's drift check: the pinned colours against the brand package, when the
-// brand package is there. Absent (a dependency-free CI run), this prints what
+// brand package is there. Absent (a run with nothing installed), this prints what
 // it skipped — "could not check" must never read as "checked, fine".
 // ---------------------------------------------------------------------------
 const crossCheckBrand = (errors, notes) => {

@@ -31,7 +31,7 @@
 // WHERE IT RUNS: inside `npm run build`, ahead of `astro build`, so it covers
 // the deploy and local builds alike and needs no CI wiring of its own. NOT in
 // `npm run checks`, which runs on every pull request with no secrets present
-// and would fail on all of them — #41 keeps that job dependency-free by design.
+// and would fail on all of them — #41 keeps `npm run checks` dependency-free by design.
 //
 // WHY IT IMPORTS VITE. The question is not "is there a line in .env", it is
 // "will the BUILD see a value", and only Vite can answer that. It reads .env,
