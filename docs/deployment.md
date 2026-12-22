@@ -93,7 +93,31 @@ Read it there. What is worth writing down here is what the steps are _for_.
   deploy rather than a live site with a dead pre-registration form.
 - **Upload artifact**, then **Deploy to GitHub Pages** — publish `dist/`.
 
-Triggers: a push to `main`, or a manual run from the **Actions** tab.
+Trigger: a manual dispatch only, from `main`, naming the full 40-character SHA
+of a commit on `main` (yeapptech/yeride-mobile#3663). A merge deploys nothing.
+The `gate` job refuses a short SHA, a dispatch from any other ref, a commit
+that `git merge-base --is-ancestor` does not find on `main`, and a commit that
+is not on `main`'s first-parent line, before any step reads a secret. That
+last check matters because PRs can land with merge commits: every commit inside
+a merged branch is an ancestor of `main`, but only the merge result was reviewed
+as a whole, so a branch commit that added and a later one that removed
+something would pass the ancestor check alone. A squash commit lands on the
+first-parent line with its whole tree reviewed, so it passes as it should. A
+rebase merge (still enabled on this repo) puts each PR commit on the first-parent line, so the check does not
+cover that path. `build` then checks out that exact commit and asserts both
+checks again.
+The `github-pages` environment admits branch `main` only, so a dispatch from a
+branch whose copy of the workflow has no gate cannot deploy either. That
+copy's `build` job still runs, though, and writes the six `PUBLIC_*` secrets
+into `.env` on the runner: they are repository secrets, readable from any
+branch. They are also inlined into the public site, so nothing secret leaks,
+but "cannot deploy" does not mean "does nothing".
+
+The rule is that the owner dispatches. GitHub enforces less than that: anyone
+with write access can dispatch, and the `github-pages` environment has no
+required reviewer. A run pushed to `main` before this change can also still be
+re-run within GitHub's 30-day window, under the old workflow file. It can only
+redeploy a `main` commit.
 
 ## Manual Deployment
 
@@ -120,26 +144,20 @@ npm run preview
 
 ### Deploy to GitHub Pages
 
-1. Push changes to `main` branch:
+A merge to `main` does not deploy. Deploy a commit that is on `main` by
+dispatching the workflow from `main` with its full SHA:
 
-   ```bash
-   git add .
-   git commit -m "Update site"
-   git push origin main
-   ```
+```bash
+gh workflow run deploy-all.yml -R yeapptech/yeride-website --ref main -f sha=<full 40-character SHA on main>
+```
 
-2. Monitor deployment:
-   - Go to **Actions** tab in GitHub
-   - Watch the workflow progress
-   - Check for any errors
-
-### Trigger Manual Deployment
-
-1. Go to **Actions** tab
-2. Select the **Deploy Website** workflow (`deploy-all.yml`)
-3. Click **Run workflow**
-4. Select `main` branch
-5. Click **Run workflow**
+From the **Actions** tab: select **Deploy Website** (`deploy-all.yml`), click
+**Run workflow**, keep `main` as the branch, paste the SHA, and run it. An
+older `main` SHA is accepted, which is how a rollback is deployed. The steps
+come from `main`'s workflow file, but the gate scripts (`npm run build`, the
+fee-label check) come from that older tree, so a rollback runs the gates that
+commit had. A commit older than `scripts/check-fee-labels.mjs` fails the
+deploy at that step.
 
 ## Troubleshooting
 

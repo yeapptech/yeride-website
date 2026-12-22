@@ -2,7 +2,7 @@
 #
 # deploy-all.yml already runs this check before every deploy, but drift does not
 # arrive with a deploy: someone files a new charge or opens a new service area in
-# the admin console, and this site can go weeks without a push. Between releases
+# the admin console, and this site can go weeks without a deploy. Between releases
 # the only thing that notices is a schedule.
 #
 # The run fails AND opens an issue. The red run is the notification; the issue is
