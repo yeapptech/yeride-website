@@ -19,5 +19,17 @@
         ]
       }
     ]
+  },
+  "extraKnownMarketplaces": {
+    "yeride-kit": {
+      "source": {
+        "source": "github",
+        "repo": "yeapptech/yeride-kit",
+        "ref": "v0.3.0"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "yeride-shared@yeride-kit": true
   }
 }
